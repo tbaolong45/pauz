@@ -5,21 +5,28 @@ import { errorText, supabase } from '../lib/supabase';
 
 // Bật nút Google khi project Supabase đã cấu hình provider Google
 const GOOGLE = import.meta.env.VITE_ENABLE_GOOGLE === 'true';
+// Chỉ kiểm tra định dạng (tên@miền.đuôi), không gửi mail xác nhận
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
 
 export default function Login() {
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
+  const [emailErr, setEmailErr] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErr('');
+    const addr = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(addr)) return setEmailErr(addr ? 'Email chưa đúng định dạng, ví dụ: ten@gmail.com' : 'Nhập email của bạn.');
+    if (mode === 'up' && password.length < 6) return setErr('Mật khẩu cần ít nhất 6 ký tự.');
+    if (!password) return setErr('Nhập mật khẩu.');
     setBusy(true);
     const { error } = mode === 'in'
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password });
+      ? await supabase.auth.signInWithPassword({ email: addr, password })
+      : await supabase.auth.signUp({ email: addr, password });
     setBusy(false);
     if (error) setErr(errorText(error));
   }
@@ -50,9 +57,13 @@ export default function Login() {
           </>
         )}
 
-        <form className="stack" onSubmit={submit}>
+        <form className="stack" onSubmit={submit} noValidate>
           <label className="field">Email
-            <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input className="input" type="email" autoComplete="email" required value={email} placeholder="ten@gmail.com"
+              aria-invalid={!!emailErr} aria-describedby={emailErr ? 'email-err' : undefined}
+              onChange={(e) => { setEmail(e.target.value); setEmailErr(''); }}
+              onBlur={() => setEmailErr(email.trim() && !EMAIL_RE.test(email.trim()) ? 'Email chưa đúng định dạng, ví dụ: ten@gmail.com' : '')} />
+            {emailErr && <span id="email-err" className="error" role="alert">{emailErr}</span>}
           </label>
           <label className="field">Mật khẩu
             <input className="input" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'}

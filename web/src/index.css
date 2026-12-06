@@ -266,3 +266,4 @@ input[type="range"] { accent-color: var(--violet); width: 100%; min-height: 32px
 /* Tên trong danh sách / chat: font display đậm, màu mực, không bị lẫn vào chữ mô tả mờ */
 .name-tag { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
 .greet { font-weight: 600; color: var(--muted); }
+.input[aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15); }
