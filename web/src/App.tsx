@@ -1,0 +1,54 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppProvider, useApp, useSession } from './lib/app';
+import Layout from './components/Layout';
+import Login from './pages/Login';
+import Onboarding from './pages/Onboarding';
+import Home from './pages/Home';
+import Training from './pages/Training';
+import Play from './pages/Play';
+import Study from './pages/Study';
+import Room from './pages/Room';
+import Group from './pages/Group';
+import Profile from './pages/Profile';
+import Faq from './pages/Faq';
+
+const Loading = () => <div className="center-screen muted">Đang tải…</div>;
+
+function Routed() {
+  const { profile } = useApp();
+  if (!profile.onboarded) return <Onboarding />;
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="training" element={<Training />} />
+        <Route path="training/:roundId" element={<Play />} />
+        <Route path="study" element={<Study />} />
+        <Route path="study/room/:roomId" element={<Room />} />
+        <Route path="group" element={<Group />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="faq" element={<Faq />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default function App() {
+  const session = useSession();
+  if (session === undefined) return <Loading />;
+  return (
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      {session ? (
+        <AppProvider key={session.user.id} session={session} fallback={<Loading />}>
+          <Routed />
+        </AppProvider>
+      ) : (
+        <Routes>
+          <Route path="faq" element={<main className="main"><Faq /></main>} />
+          <Route path="*" element={<Login />} />
+        </Routes>
+      )}
+    </BrowserRouter>
+  );
+}

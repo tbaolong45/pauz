@@ -1,0 +1,79 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Lock, Square } from 'lucide-react';
+import { useApp } from '../lib/app';
+import { rpc } from '../lib/supabase';
+import type { StudySession } from '../lib/types';
+import { CountUp, fmtClock, useConfetti, useNow } from './ui';
+
+export type StudyResult = { total: number; base: number; bonus: number; minutes: number; completed: boolean; group_bonus: boolean; cap_reached: boolean };
+
+/** Đồng hồ Lock-in; hết giờ tự chốt phiên với server. */
+export default function StudyTimer({ session, onDone }: { session: StudySession; onDone: (r: StudyResult) => void }) {
+  const { clockOffset, refresh } = useApp();
+  const now = useNow(250) + clockOffset;
+  const [busy, setBusy] = useState(false);
+  const fired = useRef(false);
+  const end = new Date(session.started_at).getTime() + session.planned_min * 60_000;
+  const left = (end - now) / 1000;
+
+  const finish = useCallback(async () => {
+    if (fired.current) return;
+    fired.current = true;
+    setBusy(true);
+    try {
+      const r = await rpc<StudyResult>('finish_study', { p_session: session.id });
+      await refresh();
+      onDone(r);
+    } catch {
+      fired.current = false;
+      setBusy(false);
+    }
+  }, [session.id, refresh, onDone]);
+
+  // chờ thêm 1 giây sau 00:00 cho chắc đã qua mốc phía server
+  useEffect(() => { if (left <= -1) finish(); }, [left, finish]);
+
+  const pct = Math.min(100, Math.max(0, 100 - (left / (session.planned_min * 60)) * 100));
+
+  return (
+    <div className="card tint-mint stack" style={{ alignItems: 'center', textAlign: 'center', padding: '40px 24px', gap: 18 }}>
+      <span className="chip" style={{ background: 'var(--mint)' }}><Lock size={14} aria-hidden="true" /> Đang Lock-in {session.planned_min} phút{session.room_id ? ' · học nhóm' : ''}</span>
+      <div style={{ position: 'relative', width: 'min(280px, 70vw)', aspectRatio: '1' }}>
+        <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style={{ transform: 'rotate(-90deg)' }}>
+          <circle cx="50" cy="50" r="44" fill="#fff" stroke="#1E1B3A" strokeWidth="3" />
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--mint)" strokeWidth="7" strokeLinecap="round"
+            strokeDasharray={`${(pct / 100) * 276.5} 276.5`} style={{ transition: 'stroke-dasharray 300ms linear' }} />
+        </svg>
+        <div className="num" role="timer" aria-label="Thời gian còn lại"
+          style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 'clamp(2.6rem, 9vw, 3.6rem)' }}>
+          {fmtClock(left)}
+        </div>
+      </div>
+      <p className="muted" style={{ maxWidth: 420 }}>
+        Tập trung vào việc của bạn. Dừng sớm vẫn được 5 điểm/phút, nhưng mất thưởng hoàn thành.
+      </p>
+      <button className="btn" disabled={busy} onClick={() => { if (confirm('Dừng phiên học sớm? Bạn sẽ không nhận thưởng hoàn thành.')) finish(); }}>
+        <Square size={16} aria-hidden="true" /> {busy ? 'Đang chốt…' : 'Dừng sớm'}
+      </button>
+    </div>
+  );
+}
+
+export function StudyResultCard({ r, onClose }: { r: StudyResult; onClose: () => void }) {
+  const [confetti, fire] = useConfetti();
+  useEffect(() => { if (r.completed) fire(); }, [r.completed, fire]);
+  return (
+    <div className="card tint-yellow stack" style={{ textAlign: 'center', alignItems: 'center', padding: 32 }}>
+      <h2 style={{ fontSize: '1.8rem' }}>{r.completed ? 'Hoàn thành phiên học!' : 'Đã dừng phiên học'}</h2>
+      <div className="num pop" style={{ fontSize: '3rem' }}>+<CountUp value={r.total} ms={1000} /> điểm</div>
+      <p className="muted">
+        {r.minutes} phút × 5đ = {r.base}đ
+        {r.bonus > 0 && ` · thưởng hoàn thành +${r.bonus}đ`}
+        {r.group_bonus && ' · học nhóm ×1.1'}
+      </p>
+      {r.cap_reached && <p className="small">Hôm nay bạn đã học đủ 5 giờ được tính điểm. Nghỉ ngơi chút nhé!</p>}
+      <button className="btn primary" onClick={onClose}>Tiếp tục</button>
+      {confetti}
+    </div>
+  );
+}
