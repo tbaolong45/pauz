@@ -3,6 +3,8 @@
 Web app v1: Mini training, bình thời gian & đổi điểm, Lock-in học (một mình / phòng nhóm), nhóm bạn (chat + xếp hạng tuần + streak nhóm), hồ sơ & thống kê, FAQ.
 Quyết định nghiệp vụ: [docs/DECISIONS.md](docs/DECISIONS.md).
 
+**Dùng thử:** https://tbaolong45.github.io/pauz/ (đăng ký bằng email, không cần xác nhận). Video demo: [docs/demo/demo-v1.mp4](docs/demo/demo-v1.mp4).
+
 ## Cấu trúc
 
 | Thư mục | Nội dung |
@@ -51,6 +53,8 @@ Web được host trên GitHub Pages, backend là một project Supabase cloud.
 1. **Supabase:** `npx supabase link --project-ref <ref>` rồi `npx supabase db push --include-seed` (chạy migration và nạp `supabase/seed.sql`). Trong Authentication: tắt "Confirm email" (giới hạn gửi mail của gói free rất thấp), đặt Site URL và Redirect URLs là link GitHub Pages.
 2. **GitHub:** thêm 2 repository variables `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (Project Settings > API). Bật Pages với source "GitHub Actions".
 3. Mỗi lần push vào `main`, workflow `.github/workflows/pages.yml` tự build `web/` với base `/<tên repo>/` và deploy.
+
+Nút "Tiếp tục với Google" chỉ hiện khi build với `VITE_ENABLE_GOOGLE=true` (bản Pages hiện tắt vì project cloud chưa bật provider Google).
 
 Build tay cho host khác: `VITE_BASE=/ npm run build` trong `web/`, host `web/dist` và cấu hình SPA fallback về `index.html`.
 
