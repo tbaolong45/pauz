@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 const FAQ: [string, string][] = [
   ['App hoạt động thế nào?', 'Bạn có một "bình thời gian" để lướt mạng xã hội (TikTok, Facebook, Instagram, YouTube). Bình chứa tối đa 45 phút. Muốn nạp thêm, bạn kiếm điểm bằng Mini training hoặc Lock-in học, rồi tự bấm đổi điểm ra phút.'],
-  ['Kiếm điểm bằng cách nào?', 'Mini training: 10 câu mỗi lượt, câu Dễ 5đ, Trung bình 10đ, Khó 15đ, Rất khó 20đ. Mỗi câu có 15–90 giây tùy độ dài và độ khó; trả lời trong 1/3 thời gian được ×1.5, trong 2/3 được ×1.2; đúng liên tiếp 3/5/10 câu được thưởng +5/+10/+20. Học tập: 5đ mỗi phút, hoàn thành trọn phiên 25/35/45 phút được thưởng +25/+50/+75, học nhóm được ×1.1.'],
+  ['Kiếm điểm bằng cách nào?', 'Mini training: 10 câu mỗi lượt, câu Dễ 5đ, Trung bình 10đ, Khó 15đ, Rất khó 20đ. Mỗi câu có 15–90 giây tùy độ dài và độ khó (câu Toán lớp 5–12 tới 3 phút, có câu tự gõ đáp án số); trả lời trong 1/3 thời gian được ×1.5, trong 2/3 được ×1.2; đúng liên tiếp 3/5/10 câu được thưởng +5/+10/+20. Học tập: 5đ mỗi phút, hoàn thành trọn phiên 25/35/45 phút được thưởng +25/+50/+75, học nhóm được ×1.1.'],
   ['Đổi điểm ra phút giá bao nhiêu?', 'Giá tăng dần theo tổng số phút đã đổi trong ngày: phút 1–15 là 60đ/phút, phút 16–30 là 80đ/phút, từ phút 31 là 100đ/phút. Bạn không đổi quá hạn mức lướt mỗi ngày đã chọn (mặc định 45, tối đa 90 phút).'],
   ['Streak là gì?', 'Đạt 300 điểm trong một ngày là giữ được streak. Mỗi tháng có 4 lượt khôi phục, dùng được trong vòng 24 giờ sau ngày bị lỡ. Bình đầy thì không đổi thêm phút được, nhưng điểm vẫn tính cho streak và bảng xếp hạng.'],
   ['Ví điểm và bình có bị reset không?', 'Có. Ví điểm và bình thời gian về 0 lúc 00:00 (giờ Việt Nam) mỗi ngày.'],

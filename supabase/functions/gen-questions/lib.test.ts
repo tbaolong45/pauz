@@ -1,7 +1,7 @@
 // Chạy: node --test supabase/functions/gen-questions/lib.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyVerdicts, cleanQuestions, costUsd, GEN_SYSTEM, genUser, isPeak, parseJson, sameSecret, searchedHosts, shuffleQ, verifyUser } from './lib.ts';
+import { applyMathVerdicts, applyVerdicts, cleanMathQuestions, cleanQuestions, costUsd, GEN_SYSTEM, genUser, isPeak, MATH_GEN_SYSTEM, numEq, parseJson, parseNum, escapeTex, sameSecret, searchedHosts, shuffleQ, verifyMathUser, verifyUser } from './lib.ts';
 
 const q = (prompt: string, options = ['fast', 'slow', 'late', 'weak'], answer: unknown = 0, explain = 'vì...') => ({ prompt, options, answer, explain });
 
@@ -117,4 +117,71 @@ test('searchedHosts: lấy tên miền từ server_tool_calls, bỏ www, bỏ UR
   assert.deepEqual([...h].sort(), ['metmuseum.org', 'vi.wikipedia.org']);
   assert.equal(searchedHosts({}).size, 0);
   assert.equal(searchedHosts(null).size, 0);
+});
+
+// ===== Toán lớp 5–12 =====
+test('parseNum/numEq: khớp private.parse_num (số nguyên, phẩy/chấm, phân số)', () => {
+  assert.equal(parseNum(' -3,5 '), -3.5);
+  assert.equal(parseNum('−2'), -2);
+  assert.equal(parseNum('7/4'), 1.75);
+  assert.equal(parseNum(4), 4);
+  for (const bad of ['1/0', '2x', '1.000.000', '', 'sqrt(2)', null, undefined, NaN]) assert.equal(parseNum(bad), null, String(bad));
+  assert.ok(numEq('1,75', '7/4'));
+  assert.ok(numEq('2/6', '1/3'));
+  assert.ok(numEq(39, '39'));
+  assert.ok(!numEq('2000000001', '2000000000'), 'số lớn lệch 1 là sai');
+  assert.ok(!numEq('0.33', '1/3'));
+  assert.ok(!numEq('abc', '1'));
+});
+
+test('escapeTex: LaTeX một dấu gạch chéo không làm hỏng JSON, giữ escape JSON thật', () => {
+  // model viết \sqrt (JSON.parse lỗi), \frac \times \neq \beta \right (JSON đọc thành ký tự điều khiển)
+  const raw = String.raw`{"p":"Tính $\sqrt{2}\cdot\pi$, $\frac{1}{2}\times 4$, $a\neq b$, $\beta$, $\left(x\right)$.\nDòng \"mới\" á, đúng chuẩn $\\int_0^1$"}`;
+  assert.throws(() => JSON.parse(raw));
+  const p = (JSON.parse(escapeTex(raw)) as { p: string }).p;
+  assert.equal(p, 'Tính $\\sqrt{2}\\cdot\\pi$, $\\frac{1}{2}\\times 4$, $a\\neq b$, $\\beta$, $\\left(x\\right)$.\nDòng "mới" á, đúng chuẩn $\\int_0^1$');
+  assert.equal(escapeTex('{"a":"không có gạch chéo"}'), '{"a":"không có gạch chéo"}');
+  assert.deepEqual(parseJson(escapeTex(String.raw`{"questions":[{"type":"short","prompt":"$\sqrt{16}$","answer_text":"4"}]}`)), { questions: [{ type: 'short', prompt: '$\\sqrt{16}$', answer_text: '4' }] });
+});
+
+test('cleanMathQuestions: nhận trắc nghiệm và tự gõ số, bỏ đáp án không phải số', () => {
+  const qs = cleanMathQuestions({ questions: [
+    { type: 'short', prompt: 'Tính $1+1$', answer_text: '2', think_s: 20, explain: 'Bằng 2' },
+    { type: 'short', prompt: 'Đáp án căn', answer_text: '\\sqrt{2}' },
+    { type: 'short', prompt: 'Đáp án là số JSON', answer_text: 7 },
+    { type: 'mcq', prompt: 'Nghiệm của $2x=6$', options: ['$3$', '$2$', '$6$', '$12$'], answer: 0, think_s: 999 },
+    { type: 'mcq', prompt: 'Ba lựa chọn', options: ['1', '2', '3'], answer: 0 },
+    { type: 'short', prompt: 'Tính $1+1$', answer_text: '2' },
+  ] });
+  assert.deepEqual(qs.map((q) => q.prompt), ['Tính $1+1$', 'Đáp án là số JSON', 'Nghiệm của $2x=6$']);
+  assert.deepEqual({ ...qs[0] }, { type: 'short', prompt: 'Tính $1+1$', options: [], answer: -1, answer_text: '2', think_s: 20, explain: 'Bằng 2' });
+  assert.equal(qs[1].answer_text, '7');
+  assert.equal(qs[2].think_s, 150, 'thời gian nghĩ bị chặn 10–150');
+});
+
+test('applyMathVerdicts: giữ khi giám khảo giải ra cùng kết quả (phân số = thập phân)', () => {
+  const qs = cleanMathQuestions({ questions: [
+    { type: 'short', prompt: 'a', answer_text: '7/4' },
+    { type: 'short', prompt: 'b', answer_text: '1' },
+    { type: 'mcq', prompt: 'c', options: ['1', '2', '3', '4'], answer: 2 },
+    { type: 'mcq', prompt: 'd', options: ['1', '2', '3', '4'], answer: 2 },
+    { type: 'short', prompt: 'e', answer_text: '3' },
+  ] });
+  const kept = applyMathVerdicts(qs, { results: [
+    { i: 0, answer: '1.75', ok: true }, { i: 1, answer: '1/2', ok: true }, { i: 2, answer: 2, ok: true },
+    { i: 3, answer: 2, ok: false }, // giám khảo bác
+    // câu 4: không có kết quả
+  ] });
+  assert.deepEqual(kept.map((q) => q.prompt), ['a', 'c']);
+  assert.deepEqual(applyMathVerdicts(qs, null), []);
+});
+
+test('verifyMathUser không gửi đáp án; prompt Toán đòi LaTeX và hai dạng câu', () => {
+  const qs = cleanMathQuestions({ questions: [{ type: 'short', prompt: 'a', answer_text: '5', explain: 'lời giải' }, { type: 'mcq', prompt: 'b', options: ['1', '2', '3', '4'], answer: 1 }] });
+  const sent = verifyMathUser(qs);
+  assert.ok(!sent.includes('answer') && !sent.includes('lời giải'));
+  assert.deepEqual(JSON.parse(sent).questions[0], { i: 0, prompt: 'a' });
+  assert.match(MATH_GEN_SYSTEM, /\$\\frac\{3\}\{4\}\$/);
+  assert.match(MATH_GEN_SYSTEM, /"\\\\frac"/);
+  assert.match(MATH_GEN_SYSTEM, /"short"/);
 });

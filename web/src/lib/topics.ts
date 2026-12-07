@@ -1,4 +1,4 @@
-import { BookA, Brain, Calculator, Coins, Compass, Globe2, Landmark, Languages, Lightbulb, MapPin, Telescope, UtensilsCrossed, Zap, type LucideIcon } from 'lucide-react';
+import { BookA, Brain, Calculator, Coins, Compass, Globe2, Landmark, Languages, Lightbulb, MapPin, Sigma, Telescope, UtensilsCrossed, Zap, type LucideIcon } from 'lucide-react';
 import type { Topic } from './types';
 
 /** Icon + màu nhấn cho từng chủ đề (màu là tên token: violet, pink, sky, ...). */
@@ -15,7 +15,11 @@ const ICONS: Record<string, [LucideIcon, string]> = {
   'bi-mat-nao-bo': [Brain, 'pink'],
   'su-that-tien-bac': [Coins, 'orange'],
   'bi-an-chua-giai': [Telescope, 'violet'],
+  'toan-5-12': [Sigma, 'sky'],
 };
+
+/** Chủ đề có công thức LaTeX trong $...$ (hiện bằng KaTeX). */
+export const TEX_TOPICS = new Set(['toan-5-12']);
 
 export const topicLook = (slug: string): [LucideIcon, string] => ICONS[slug] ?? [Globe2, 'violet'];
 export const topicKind = (t: Topic) => (t.kind === 'bank' ? 'Kiến thức' : t.kind === 'math' ? 'Tính nhẩm' : 'Phản xạ & kiềm chế');

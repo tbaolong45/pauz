@@ -108,6 +108,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .play-passage { font-size: 1.05rem; font-weight: 600; line-height: 1.6; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
 .play-explain { text-align: left; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin-top: 8px; scroll-margin-bottom: 96px; } /* chừa chỗ thanh điều hướng dưới trên mobile */
 .play-explain p { margin: 0; line-height: 1.55; }
+.play-short { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.play-short p { margin: 0; }
+.play .katex { font-size: 1.08em; } /* công thức Toán (KaTeX) */
+.play .grid .katex { font-size: 1.25em; }
 .bottom-nav { display: none; }
 
 @media (max-width: 900px) {

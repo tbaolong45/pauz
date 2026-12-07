@@ -30,7 +30,7 @@ export default function Training() {
       <div className="page-head">
         <div>
           <h1>Mini training</h1>
-          <p className="muted">10 câu mỗi lượt, mỗi câu 15–90 giây tùy độ dài và độ khó. Trả lời càng nhanh càng nhiều điểm.</p>
+          <p className="muted">10 câu mỗi lượt, mỗi câu 15–90 giây tùy độ dài và độ khó (Toán lớp 5–12: tới 3 phút). Trả lời càng nhanh càng nhiều điểm.</p>
         </div>
       </div>
 

@@ -47,7 +47,7 @@ Mở `chrome://extensions`, bật Developer mode, "Load unpacked" chọn thư m�
 ## Kiểm tra
 
 ```sh
-npx supabase test db          # 106 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt, quyền xem avatar, câu AI
+npx supabase test db          # 144 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt, quyền xem avatar, câu AI, câu Toán tự gõ
 node --test supabase/functions/gen-questions/lib.test.ts  # máy sinh đề: lọc câu, kiểm chứng, giá
 node extension/sites.test.js  # blacklist (vùng nào bị tính / tự do)
 cd web && npm run build && npm run lint
@@ -62,6 +62,8 @@ cd web && npm run build && npm run lint
 ### Câu hỏi do AI sinh (quyết định 70)
 
 Edge function `gen-questions` sinh thêm câu mỗi đêm (workflow `gen-questions.yml`, chạy tay được ở tab Actions). Secrets trên Supabase: `DEEPSEEK_API_KEY`, `GEN_SECRET` (GitHub cũng cần secret `GEN_SECRET` giống hệt). Câu AI có `source = 'ai'`, `explain`, `sources`; xóa câu sai thẳng trong bảng `questions`. Chi phí: `select date_trunc('month', at), sum(cost_usd) from ai_usage group by 1`.
+
+Chủ đề **Toán lớp 5–12** (quyết định 71) dùng prompt riêng (`MATH_GEN_SYSTEM` trong `lib.ts`): trắc nghiệm và câu tự gõ số (`kind = 'short'`, đáp án ở `answer_text`), công thức LaTeX trong `$...$` (web vẽ bằng KaTeX), thời gian nghĩ `think_s`. Giám khảo Toán tự giải lại ở chế độ suy nghĩ thay vì tìm web.
 
 ## Đưa lên cloud (bản dùng thử)
 

@@ -1,9 +1,13 @@
 // Sinh câu hỏi bằng DeepSeek (quyết định 70). Chạy nền theo lịch (.github/workflows/gen-questions.yml), không bao giờ khi người chơi chờ.
 // Mỗi lô: chọn cặp (chủ đề, cấp) thiếu câu nhất -> sinh 8 câu (JSON mode) -> giám khảo tìm web tự giải lại, chỉ giữ câu khớp
-// -> ai_add_questions (lọc trùng). Mỗi lần gọi API ghi chi phí vào ai_usage; chạm trần 5 USD/tháng thì dừng.
+// -> ai_add_questions (lọc trùng). Chủ đề Toán lớp 5–12: runMathBatch. Mỗi lần gọi API ghi chi phí vào ai_usage; chạm trần 5 USD/tháng thì dừng.
 // Gọi: POST với header x-gen-secret = secret GEN_SECRET, body {"batches": 1–10}.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { applyVerdicts, cleanQuestions, costUsd, GEN_SYSTEM, genUser, MODEL, parseJson, sameSecret, searchedHosts, shuffleQ, verifyUser, VERIFY_SYSTEM, type Batch, type Usage } from './lib.ts';
+import {
+  applyMathVerdicts, applyVerdicts, cleanMathQuestions, cleanQuestions, costUsd, escapeTex, GEN_SYSTEM, genUser, MATH_GEN_SYSTEM, MATH_TOPIC, MODEL,
+  parseJson, PER_BATCH_MATH, sameSecret, searchedHosts, shuffleQ, verifyMathUser, verifyUser, VERIFY_MATH_SYSTEM, VERIFY_SYSTEM, type Batch,
+  type Question, type Usage,
+} from './lib.ts';
 
 const BASE = Deno.env.get('DEEPSEEK_BASE_URL') ?? 'https://api.deepseek.com'; // đổi sang server giả khi test
 const CAP_USD = 5;
@@ -41,7 +45,32 @@ async function chat(body: Record<string, unknown>, note: string, accept = (r: Re
   return null;
 }
 
+async function save(b: Batch, kept: Question[]) {
+  if (!kept.length) return { added: 0, duplicates: 0, invalid: 0 };
+  const { data, error } = await db.rpc('ai_add_questions', { p_topic: b.topic, p_level: b.level, p_items: kept });
+  if (error) throw new Error(`add_failed: ${error.message}`);
+  return data;
+}
+
+/** Toán (quyết định 71): trắc nghiệm + tự gõ số; giám khảo bật chế độ suy nghĩ và tự giải lại (tìm web không giúp gì cho bài tính). */
+async function runMathBatch(b: Batch) {
+  const tag = `${b.topic}/${b.level}`;
+  const gen = await chat({
+    response_format: { type: 'json_object' }, max_tokens: 4000,
+    messages: [{ role: 'system', content: MATH_GEN_SYSTEM }, { role: 'user', content: genUser(b, PER_BATCH_MATH) }],
+  }, `gen ${tag}`);
+  const qs = cleanMathQuestions(parseJson(escapeTex(gen?.content ?? ''))).map((q) => (q.type === 'mcq' ? shuffleQ(q) : q));
+  if (!qs.length) return { topic: b.topic, level: b.level, generated: 0, verified: 0, added: 0 };
+  const v = await chat({
+    thinking: { type: 'enabled' }, max_tokens: 20000,
+    messages: [{ role: 'system', content: VERIFY_MATH_SYSTEM }, { role: 'user', content: verifyMathUser(qs) }],
+  }, `verify ${tag}`);
+  const kept = v ? applyMathVerdicts(qs, parseJson(escapeTex(v.content))) : [];
+  return { topic: b.topic, level: b.level, generated: qs.length, verified: kept.length, ...(await save(b, kept)) };
+}
+
 async function runBatch(b: Batch) {
+  if (b.topic === MATH_TOPIC) return runMathBatch(b);
   const tag = `${b.topic}/${b.level}`;
   const gen = await chat({
     response_format: { type: 'json_object' }, max_tokens: 4000,
@@ -57,13 +86,7 @@ async function runBatch(b: Batch) {
     messages: [{ role: 'system', content: VERIFY_SYSTEM }, { role: 'user', content: verifyUser(qs) }],
   }, `verify ${tag}`, (r) => r.searches > 0 && !!r.content.trim());
   const kept = v ? applyVerdicts(qs, parseJson(v.content), searchedHosts(v.message)) : [];
-  let res = { added: 0, duplicates: 0, invalid: 0 };
-  if (kept.length) {
-    const { data, error } = await db.rpc('ai_add_questions', { p_topic: b.topic, p_level: b.level, p_items: kept });
-    if (error) throw new Error(`add_failed: ${error.message}`);
-    res = data;
-  }
-  return { topic: b.topic, level: b.level, generated: qs.length, verified: kept.length, ...res };
+  return { topic: b.topic, level: b.level, generated: qs.length, verified: kept.length, ...(await save(b, kept)) };
 }
 
 Deno.serve(async (req) => {

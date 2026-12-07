@@ -4,6 +4,8 @@ import { ArrowRight, Check, Flame, Lightbulb, Sparkles, Timer, X } from 'lucide-
 import { useApp } from '../lib/app';
 import { rpc, supabase } from '../lib/supabase';
 import { Bar, CountUp, useConfetti, useNow } from '../components/ui';
+import MathText from '../components/MathText';
+import { TEX_TOPICS } from '../lib/topics';
 
 type Payload =
   | { type: 'stroop'; word: string; color: string }
@@ -11,11 +13,14 @@ type Payload =
   | { type: 'gonogo'; shape: 'circle' | 'square' | 'triangle'; color: string }
   | null;
 
-type Item = { idx: number; total: number; level: number; prompt: string; options: string[]; payload: Payload; time_limit: number; ai: boolean; elapsed_ms: number; combo: number; round_points: number };
-type Result = { correct: boolean; answer: number; points: number; bonus: number; combo: number; elapsed_ms: number; round_points: number; done: boolean; explain: string | null };
+type Item = { idx: number; total: number; level: number; topic: string; kind: 'mcq' | 'short'; prompt: string; options: string[]; payload: Payload; time_limit: number; ai: boolean; elapsed_ms: number; combo: number; round_points: number };
+type Result = { correct: boolean; answer: number; answer_text: string | null; points: number; bonus: number; combo: number; elapsed_ms: number; round_points: number; done: boolean; explain: string | null };
 type Round = { correct: number; total_points: number; max_combo: number; topic: string };
 
 const LEVEL = ['', 'Dễ', 'Trung bình', 'Khó', 'Rất khó'];
+// Câu tự gõ: số nguyên, thập phân (phẩy hoặc chấm), phân số a/b. Server chấm lại (private.parse_num).
+const NUM = /^[+-]?\d+([.,]\d+)?$|^[+-]?\d+\/[+-]?\d+$/;
+const tidy = (s: string) => s.replace(/\s+/g, '').replace(/\u2212/g, '-');
 
 export default function Play() {
   const { roundId } = useParams();
@@ -24,6 +29,8 @@ export default function Play() {
   const [item, setItem] = useState<Item | null>(null);
   const [deadline, setDeadline] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [typed, setTyped] = useState('');
+  const [typedErr, setTypedErr] = useState('');
   const [result, setResult] = useState<Result | null>(null);
   const [round, setRound] = useState<Round | null>(null);
   const [err, setErr] = useState('');
@@ -34,6 +41,8 @@ export default function Play() {
   const load = useCallback(async () => {
     setPicked(null);
     setResult(null);
+    setTyped('');
+    setTypedErr('');
     try {
       const it = await rpc<Item | null>('next_item', { p_round: roundId });
       if (!it) {
@@ -54,12 +63,12 @@ export default function Play() {
 
   useEffect(() => { load(); }, [load]);
 
-  const answer = useCallback(async (choice: number) => {
+  const answer = useCallback(async (choice: number, text?: string) => {
     if (!item || sending.current) return;
     sending.current = true;
     setPicked(choice);
     try {
-      const r = await rpc<Result>('answer_item', { p_round: roundId, p_idx: item.idx, p_choice: choice });
+      const r = await rpc<Result>('answer_item', { p_round: roundId, p_idx: item.idx, p_choice: choice, p_text: text ?? null });
       setResult(r);
       // sai mà có giải thích: chờ người chơi đọc xong rồi bấm "Câu tiếp"
       if (r.correct || !r.explain) window.setTimeout(load, r.correct ? 1100 : 1700);
@@ -68,9 +77,17 @@ export default function Play() {
     }
   }, [item, roundId, load]);
 
-  // Phím tắt: 1–4 hoặc A–D; câu 2 lựa chọn: ←/→, Space = "Bấm"
+  const submitShort = () => {
+    const t = tidy(typed);
+    if (!NUM.test(t)) { setTypedErr('Nhập một số: số nguyên, số thập phân hoặc phân số a/b'); return; }
+    // "1.500" dễ là 1500 viết kiểu Việt Nam: hỏi lại thay vì chấm 1,5
+    if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(t)) { setTypedErr('Không dùng dấu chấm phân cách hàng nghìn: gõ 1500; số thập phân dùng dấu phẩy, ví dụ 1,5'); return; }
+    answer(0, t);
+  };
+
+  // Phím tắt: 1–4 hoặc A–D; câu 2 lựa chọn: ←/→, Space = "Bấm". Câu tự gõ không có phím tắt (phím số dùng để gõ).
   useEffect(() => {
-    if (!item || result) return;
+    if (!item || result || item.kind === 'short') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
@@ -138,6 +155,8 @@ export default function Play() {
   const twoChoice = item.options.length === 2;
   const limitMs = item.time_limit * 1000;
   const long = item.prompt.length > 140 || item.prompt.includes('\n');
+  const short = item.kind === 'short';
+  const show = (s: string, big = false) => (TEX_TOPICS.has(item.topic) ? <MathText text={s} big={big} /> : s);
 
   return (
     <div className="play">
@@ -164,9 +183,23 @@ export default function Play() {
         {result?.correct && <span className="float-pts" aria-hidden="true">+{result.points + result.bonus}</span>}
         <Stimulus payload={item.payload} />
         <h2 className={long ? 'play-passage' : undefined}
-          style={long ? undefined : { fontSize: item.payload ? '1.2rem' : 'clamp(1.4rem, 3vw, 2rem)', marginTop: item.payload ? 16 : 0 }}>{item.prompt}</h2>
+          style={long ? undefined : { fontSize: item.payload ? '1.2rem' : 'clamp(1.4rem, 3vw, 2rem)', marginTop: item.payload ? 16 : 0 }}>{show(item.prompt)}</h2>
       </div>
 
+      {short ? (
+        <form key={item.idx} className="play-short" onSubmit={(e) => { e.preventDefault(); submitShort(); }}>
+          <label htmlFor="short-answer" className="small" style={{ fontWeight: 700 }}>Đáp án của bạn</label>
+          <div className="row">
+            <input id="short-answer" className="input" autoFocus autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="send"
+              maxLength={40} value={typed} disabled={!!result || picked !== null} placeholder="Ví dụ: 12 · -3,5 · 7/4"
+              aria-invalid={!!typedErr} aria-describedby="short-hint"
+              onChange={(e) => { setTyped(e.target.value); setTypedErr(''); }}
+              style={{ flex: 1, minWidth: 0, fontSize: '1.3rem', background: result ? (result.correct ? 'var(--mint)' : 'var(--pink)') : '#fff' }} />
+            <button className="btn primary" disabled={!!result || picked !== null || !typed.trim()}>Trả lời</button>
+          </div>
+          <p id="short-hint" className={typedErr ? 'error small' : 'small muted'}>{typedErr || 'Gõ một số: số nguyên, số thập phân hoặc phân số a/b, không dùng dấu chấm hàng nghìn'}</p>
+        </form>
+      ) : (
       <div className={`grid ${twoChoice ? 'grid-2' : 'grid-2'}`} style={{ marginTop: 20, gap: 14 }}>
         {item.options.map((o, i) => (
           <button key={`${item.idx}-${i}`} className={`btn block${result && i === result.answer ? ' pop' : ''}`} disabled={!!result || picked !== null}
@@ -174,27 +207,31 @@ export default function Play() {
             style={{ minHeight: twoChoice ? 88 : 68, justifyContent: 'flex-start', textAlign: 'left', whiteSpace: 'normal',
               borderRadius: 18, background: reveal(i), opacity: 1, fontSize: twoChoice ? '1.3rem' : '1.05rem' }}>
             {!twoChoice && <span className="kbd" style={{ flex: 'none' }}>{i + 1}</span>}
-            <span style={{ flex: 1, textAlign: twoChoice ? 'center' : 'left' }}>{o}</span>
+            <span style={{ flex: 1, textAlign: twoChoice ? 'center' : 'left' }}>{show(o, true)}</span>
             {result && i === result.answer && <Check aria-label="Đáp án đúng" />}
             {result && i === picked && i !== result.answer && <X aria-label="Bạn chọn sai" />}
           </button>
         ))}
       </div>
+      )}
 
       <div aria-live="polite" style={{ minHeight: 56, marginTop: 16, textAlign: 'center' }}>
         {result && (
           result.correct
             ? <p className="num" style={{ fontSize: '1.5rem', color: '#047857' }}>Chính xác! +{result.points}{result.bonus > 0 && ` · Combo +${result.bonus}`} <span className="small muted">({(result.elapsed_ms / 1000).toFixed(1)} giây)</span></p>
-            : <p className="num" style={{ fontSize: '1.5rem', color: 'var(--red)' }}>{picked === -1 ? 'Hết giờ!' : 'Chưa đúng rồi'}</p>
+            : <>
+              <p className="num" style={{ fontSize: '1.5rem', color: 'var(--red)' }}>{picked === -1 ? 'Hết giờ!' : 'Chưa đúng rồi'}</p>
+              {short && result.answer_text && <p>Đáp án đúng: <strong className="num">{result.answer_text.replace('.', ',')}</strong></p>}
+            </>
         )}
         {waiting && (
           <div className="card tint-yellow play-explain" ref={explainRef}>
             <p className="row" style={{ fontWeight: 700, gap: 6 }}><Lightbulb size={18} aria-hidden="true" /> Giải thích</p>
-            <p>{result.explain}</p>
+            <p>{show(result.explain ?? '')}</p>
             <button className="btn primary" onClick={load} ref={nextRef}>{result.done ? 'Xem kết quả' : 'Câu tiếp'} <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         )}
-        {!result && (
+        {!result && !short && (
           <p className="small muted">
             Phím tắt: {twoChoice
               ? item.payload?.type === 'gonogo' ? <><span className="kbd">Space</span> hoặc <span className="kbd">←</span> Bấm · <span className="kbd">→</span> Không bấm</> : <><span className="kbd">←</span> <span className="kbd">→</span></>
