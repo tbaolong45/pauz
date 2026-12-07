@@ -11,6 +11,8 @@ import Room from './pages/Room';
 import Group from './pages/Group';
 import Profile from './pages/Profile';
 import Faq from './pages/Faq';
+import Extension from './pages/Extension';
+import Uninstalled from './pages/Uninstalled';
 
 const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
@@ -28,6 +30,8 @@ function Routed() {
         <Route path="group" element={<Group />} />
         <Route path="profile" element={<Profile />} />
         <Route path="faq" element={<Faq />} />
+        <Route path="extension" element={<Extension />} />
+        <Route path="uninstalled" element={<Uninstalled />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

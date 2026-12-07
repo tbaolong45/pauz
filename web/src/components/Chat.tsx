@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Flame, Heart, PartyPopper, Send, ThumbsUp, type LucideIcon } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { Flag, Flame, Heart, KeyRound, PartyPopper, Send, ThumbsUp, type LucideIcon } from 'lucide-react';
+import { rpc, supabase } from '../lib/supabase';
 import { useApp } from '../lib/app';
 import type { Message } from '../lib/types';
 import { Avatar } from './ui';
@@ -37,7 +37,7 @@ export default function Chat({ column, id, people, onStranger }: {
       const { data } = await supabase.from('message_reactions').select('*').in('message_id', ids);
       if (alive) setReactions((data ?? []) as Reaction[]);
     };
-    supabase.from('messages').select('id, user_id, kind, body, created_at').eq(column, id).order('id', { ascending: false }).limit(100)
+    supabase.from('messages').select('id, user_id, kind, body, created_at, meta').eq(column, id).order('id', { ascending: false }).limit(100)
       .then(({ data }) => {
         const list = ((data ?? []) as Message[]).reverse();
         if (!alive) return;
@@ -50,13 +50,15 @@ export default function Chat({ column, id, people, onStranger }: {
         (p) => {
           const m = p.new as Message;
           if (m.kind === 'system' || (m.user_id && !peopleRef.current[m.user_id])) strangerRef.current?.();
+          if (m.meta?.type === 'unlock_request' && m.user_id !== me && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted')
+            new Notification('Pauz: bạn bè cần mã duyệt', { body: m.body });
           setMsgs((xs) => (xs.some((x) => x.id === m.id) ? xs : [...xs, m]));
         })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' },
         () => loadReactions(idsRef.current))
       .subscribe();
     return () => { alive = false; supabase.removeChannel(ch); };
-  }, [column, id]);
+  }, [column, id, me]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
@@ -67,7 +69,7 @@ export default function Chat({ column, id, people, onStranger }: {
     const body = text.trim();
     if (!body) return;
     setText('');
-    const { data } = await supabase.from('messages').insert({ [column]: id, body }).select('id, user_id, kind, body, created_at').single();
+    const { data } = await supabase.from('messages').insert({ [column]: id, body }).select('id, user_id, kind, body, created_at, meta').single();
     if (data) setMsgs((xs) => (xs.some((x) => x.id === data.id) ? xs : [...xs, data as Message]));
   }
 
@@ -91,8 +93,7 @@ export default function Chat({ column, id, people, onStranger }: {
           const name = p?.display_name ?? 'Thành viên cũ';
           const mineMsg = m.user_id === me;
           const rs = reactions.filter((r) => r.message_id === m.id);
-          if (m.kind === 'system')
-            return <div key={m.id} className="chip msg-in" style={{ alignSelf: 'center', background: 'var(--yellow-soft)', fontWeight: 600 }}>{m.body}</div>;
+          if (m.kind === 'system') return <SystemCard key={m.id} m={m} mine={mineMsg} />;
           return (
             <div key={m.id} className="row msg-in" style={{ alignItems: 'flex-start', flexDirection: mineMsg ? 'row-reverse' : 'row' }}>
               <Avatar name={name} color={p?.avatar_color ?? '#5B5876'} size={34} />
@@ -126,6 +127,59 @@ export default function Chat({ column, id, people, onStranger }: {
         <input id={`msg-${id}`} className="input" maxLength={1000} placeholder="Nhắn gì đó…" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn primary icon-btn" aria-label="Gửi"><Send size={18} /></button>
       </form>
+    </div>
+  );
+}
+
+/** Tin hệ thống. Có meta thì hiện thành thẻ: bỏ cuộc (kèm lý do), xin mã duyệt (bạn khác bấm cấp mã), cảnh báo. */
+function SystemCard({ m, mine }: { m: Message; mine: boolean }) {
+  const t = m.meta?.type;
+  if (t === 'giveup')
+    return (
+      <div className="sys-card msg-in" style={{ background: '#FFE4E8' }}>
+        <div className="row" style={{ fontWeight: 700, gap: 8 }}><Flag size={16} color="var(--red)" aria-hidden="true" /> {m.body}</div>
+        <p className="small" style={{ marginTop: 6 }}>Lý do: <i>“{String(m.meta?.reason ?? '')}”</i></p>
+      </div>
+    );
+  if (t === 'unlock_request') return <UnlockCard m={m} mine={mine} />;
+  const warn = (t === 'uninstall' && !m.meta?.approved) || t === 'study_violation';
+  return (
+    <div className="chip msg-in" style={{ alignSelf: 'center', background: warn ? '#FFE4E8' : 'var(--yellow-soft)', fontWeight: 600, whiteSpace: 'normal', textAlign: 'center' }}>
+      {t?.startsWith('unlock') && <KeyRound size={14} aria-hidden="true" />}{m.body}
+    </div>
+  );
+}
+
+function UnlockCard({ m, mine }: { m: Message; mine: boolean }) {
+  const [code, setCode] = useState<{ code: string; expires_at: string } | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const reason = m.meta?.reason ? String(m.meta.reason) : '';
+  async function issue() {
+    setBusy(true);
+    setErr('');
+    try { setCode(await rpc<{ code: string; expires_at: string }>('issue_unlock_code', { p_request: m.meta?.request_id })); }
+    catch (e) { setErr((e as Error).message); }
+    finally { setBusy(false); }
+  }
+  return (
+    <div className="sys-card msg-in stack" style={{ background: 'var(--violet-soft)', gap: 8 }}>
+      <div className="row" style={{ fontWeight: 700, gap: 8 }}><KeyRound size={16} color="var(--violet)" aria-hidden="true" /> {m.body}</div>
+      {reason && <p className="small">Lý do: <i>“{reason}”</i></p>}
+      {mine ? (
+        <p className="small muted">Đang chờ một bạn trong nhóm cấp mã. Nhập mã trong extension, hoặc chờ đủ 24 giờ để tự mở.</p>
+      ) : code ? (
+        <div>
+          <div className="otp" aria-label={`Mã duyệt ${code.code.split('').join(' ')}`}>{code.code.replace(/(\d{3})(\d{3})/, '$1 $2')}</div>
+          <p className="small">Gửi mã này cho bạn ấy. Hết hạn lúc {new Date(code.expires_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.</p>
+        </div>
+      ) : (
+        <>
+          <p className="small muted">Chỉ cấp khi bạn thấy lý do hợp lý. Mã có hiệu lực 10 phút.</p>
+          <button className="btn sm primary" disabled={busy} onClick={issue} style={{ alignSelf: 'flex-start' }}>Cấp mã 6 số</button>
+        </>
+      )}
+      {err && <p className="error small" role="alert">{err}</p>}
     </div>
   );
 }

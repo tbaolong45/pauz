@@ -8,7 +8,10 @@ const FAQ: [string, string][] = [
   ['Ví điểm và bình có bị reset không?', 'Có. Ví điểm và bình thời gian về 0 lúc 00:00 (giờ Việt Nam) mỗi ngày.'],
   ['Học quá nhiều thì sao?', 'Chỉ 5 giờ học đầu tiên mỗi ngày được tính điểm. Quá mốc bạn vẫn học được nhưng không cộng thêm, để bạn còn nghỉ ngơi.'],
   ['Nhóm và phòng học khác nhau thế nào?', 'Nhóm (tối đa 8 người, mỗi người 1 nhóm) là nơi chat, đua bảng xếp hạng tuần và giữ streak nhóm. Phòng học (tối đa 10 người) dùng để Lock-in cùng nhau; ai trùng giờ học từ 80% và hoàn thành trọn phiên được ×1.1 điểm.'],
-  ['Web app có chặn mạng xã hội không?', 'Web app dùng để chơi, học, xem thống kê và nhóm. Việc chặn trang và trừ phút trong bình do tiện ích trình duyệt (extension) và app Android đảm nhận. Hai phần này sẽ có ở các bản tiếp theo.'],
+  ['Web app có chặn mạng xã hội không?', 'Web app dùng để chơi, học, xem thống kê và nhóm. Việc chặn và trừ phút trên máy tính do extension Pauz đảm nhận (trang Extension trong thanh bên có hướng dẫn cài). App Android sẽ có ở bản sau.'],
+  ['Bỏ cuộc là gì?', 'Khi bình cạn hoặc hết hạn mức ngày, extension có nút Bỏ cuộc: trả lời 2 câu tự nhìn lại và ghi lý do (ít nhất 15 ký tự) để lướt thêm 10 phút, tối đa 3 lần/ngày. Lý do được gửi vào nhóm (dùng một mình thì lưu vào nhật ký). Bỏ cuộc không trừ điểm, không mất streak.'],
+  ['Đang học mà lỡ mở Facebook thì sao?', 'Extension hiện cảnh báo và đếm ngược 5 giây. Rời trang trong 5 giây thì không sao; ở lại thì phiên học bị dừng, bạn nhận điểm cho số phút đã học nhưng mất thưởng hoàn thành.'],
+  ['Muốn tắt chặn hoặc gỡ extension?', 'Bấm "Xin tắt chặn / gỡ" trong extension. Yêu cầu hiện trong chat nhóm, một bạn bất kỳ bấm "Cấp mã 6 số" và gửi mã cho bạn (mã hiệu lực 10 phút). Không ai cấp thì sau 24 giờ bạn tự mở được, cả nhóm sẽ được báo.'],
   ['Dữ liệu của mình được dùng thế nào?', 'App chỉ lưu dữ liệu tối thiểu để tính điểm và hiển thị cho nhóm của bạn. Người dưới 16 tuổi cần phụ huynh đồng ý trước khi dùng.'],
 ];
 

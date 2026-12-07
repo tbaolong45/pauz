@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Lock, Square } from 'lucide-react';
+import { Lock, ShieldAlert, Square } from 'lucide-react';
 import { useApp } from '../lib/app';
-import { rpc } from '../lib/supabase';
+import { rpc, supabase } from '../lib/supabase';
 import type { StudySession } from '../lib/types';
 import { CountUp, fmtClock, useConfetti, useNow } from './ui';
 
-export type StudyResult = { total: number; base: number; bonus: number; minutes: number; completed: boolean; group_bonus: boolean; cap_reached: boolean };
+export type StudyResult = { total: number; base: number; bonus: number; minutes: number; completed: boolean; group_bonus: boolean; cap_reached: boolean; stop_reason?: string | null };
 
 /** Đồng hồ Lock-in; hết giờ tự chốt phiên với server. */
 export default function StudyTimer({ session, onDone }: { session: StudySession; onDone: (r: StudyResult) => void }) {
@@ -23,12 +23,31 @@ export default function StudyTimer({ session, onDone }: { session: StudySession;
     try {
       const r = await rpc<StudyResult>('finish_study', { p_session: session.id });
       await refresh();
+      if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted')
+        new Notification('Pauz', { body: r.completed ? `Hoàn thành phiên học! +${r.total} điểm` : r.stop_reason ? `Phiên học bị dừng: ${r.stop_reason}` : 'Phiên học đã dừng.' });
       onDone(r);
     } catch {
       fired.current = false;
       setBusy(false);
     }
   }, [session.id, refresh, onDone]);
+
+  // Extension có thể dừng phiên (mở trang blacklist quá 5 giây): nghe realtime, kiểm tra khi quay lại tab và mỗi 15 giây.
+  // finish_study với phiên đã chốt chỉ trả lại kết quả cũ (kèm stop_reason), không cộng thêm điểm.
+  useEffect(() => {
+    const check = async () => {
+      const { data } = await supabase.from('study_sessions').select('ended_at').eq('id', session.id).single();
+      if (data?.ended_at) finish();
+    };
+    const ch = supabase.channel(`study:${session.id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'study_sessions', filter: `id=eq.${session.id}` },
+        (p) => { if ((p.new as StudySession).ended_at) finish(); })
+      .subscribe();
+    const onVis = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', onVis);
+    const id = window.setInterval(check, 15_000);
+    return () => { supabase.removeChannel(ch); document.removeEventListener('visibilitychange', onVis); window.clearInterval(id); };
+  }, [session.id, finish]);
 
   // chờ thêm 1 giây sau 00:00 cho chắc đã qua mốc phía server
   useEffect(() => { if (left <= -1) finish(); }, [left, finish]);
@@ -51,6 +70,7 @@ export default function StudyTimer({ session, onDone }: { session: StudySession;
       </div>
       <p className="muted" style={{ maxWidth: 420 }}>
         Tập trung vào việc của bạn. Dừng sớm vẫn được 5 điểm/phút, nhưng mất thưởng hoàn thành.
+        Có extension: mở TikTok, Facebook, Instagram hoặc YouTube sẽ bị cảnh báo, ở lại quá 5 giây thì phiên dừng.
       </p>
       <button className="btn" disabled={busy} onClick={() => { if (confirm('Dừng phiên học sớm? Bạn sẽ không nhận thưởng hoàn thành.')) finish(); }}>
         <Square size={16} aria-hidden="true" /> {busy ? 'Đang chốt…' : 'Dừng sớm'}
@@ -64,7 +84,12 @@ export function StudyResultCard({ r, onClose }: { r: StudyResult; onClose: () =>
   useEffect(() => { if (r.completed) fire(); }, [r.completed, fire]);
   return (
     <div className="card tint-yellow stack" style={{ textAlign: 'center', alignItems: 'center', padding: 32 }}>
-      <h2 style={{ fontSize: '1.8rem' }}>{r.completed ? 'Hoàn thành phiên học!' : 'Đã dừng phiên học'}</h2>
+      <h2 style={{ fontSize: '1.8rem' }}>{r.completed ? 'Hoàn thành phiên học!' : r.stop_reason ? 'Phiên học bị dừng' : 'Đã dừng phiên học'}</h2>
+      {r.stop_reason && (
+        <p className="row" role="alert" style={{ background: '#FFE4E8', border: 'var(--line)', borderRadius: 14, padding: '8px 14px', fontWeight: 600 }}>
+          <ShieldAlert size={18} color="var(--red)" aria-hidden="true" /> {r.stop_reason}. Bạn vẫn nhận điểm cho số phút đã học, nhưng mất thưởng hoàn thành.
+        </p>
+      )}
       <div className="num pop" style={{ fontSize: '3rem' }}>+<CountUp value={r.total} ms={1000} /> điểm</div>
       <p className="muted">
         {r.minutes} phút × 5đ = {r.base}đ

@@ -15,6 +15,9 @@ const ERRORS: Record<string, string> = {
   topic_empty: 'Chủ đề này chưa có câu hỏi.',
   no_restores_left: 'Bạn đã dùng hết 4 lượt khôi phục tháng này.',
   nothing_to_restore: 'Không có ngày nào cần khôi phục.',
+  request_closed: 'Yêu cầu này đã được xử lý hoặc đã hủy.',
+  not_in_group: 'Bạn không ở cùng nhóm với người này.',
+  cannot_self_approve: 'Bạn không thể tự cấp mã cho mình.',
   'Invalid login credentials': 'Sai email hoặc mật khẩu.',
   'User already registered': 'Email này đã có tài khoản.',
 };
