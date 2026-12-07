@@ -117,9 +117,9 @@ function Tank({ showToast }: { showToast: (m: string) => void }) {
           const cost = conversionCost(t.minutes_converted, n);
           const ok = cost <= t.wallet && n <= tankLeftMin && n <= limitLeft;
           return (
-            <button key={n} className="btn block lift" style={{ flexDirection: 'column', gap: 0, minHeight: 64, borderRadius: 18 }} disabled={!ok || busy} onClick={() => convert(n)}>
-              <span className="num" style={{ fontSize: '1.4rem' }}>+{n} phút</span>
-              <span className="small muted">{fmtPts(cost)} điểm</span>
+            <button key={n} className="btn block lift" style={{ flexDirection: 'column', gap: 0, minHeight: 64, borderRadius: 18, padding: '0 6px' }} disabled={!ok || busy} onClick={() => convert(n)}>
+              <span className="num" style={{ fontSize: 'clamp(0.9rem, 4.4vw, 1.4rem)', whiteSpace: 'nowrap' }}>+{n} phút</span>
+              <span className="small muted" style={{ fontSize: 'clamp(0.72rem, 3.4vw, 0.85rem)' }}>{fmtPts(cost)} điểm</span>
             </button>
           );
         })}
@@ -152,9 +152,9 @@ function StreakCard({ showToast }: { showToast: (m: string) => void }) {
 
   return (
     <section className="card tint-orange a-streak" style={{ gap: 14, justifyContent: 'space-between' }} aria-labelledby="streak-h">
-      <div className="row between">
+      <div className="row between wrap">
         <h2 id="streak-h" className="row"><Flame size={22} color="var(--orange)" aria-hidden="true" /> Streak</h2>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row wrap" style={{ gap: 8 }}>
           <span className="chip"><Trophy size={14} aria-hidden="true" /> Kỷ lục {s.best_streak} ngày</span>
           <button className="btn sm" onClick={() => setSharing(true)}><ImageDown size={16} aria-hidden="true" /> Lưu ảnh</button>
         </div>

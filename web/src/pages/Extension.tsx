@@ -80,7 +80,7 @@ export default function Extension() {
               </li>
             ))}
           </ol>
-          <button className="btn sm" style={{ alignSelf: 'flex-start' }}
+          <button className="btn sm" style={{ alignSelf: 'flex-start', maxWidth: '100%', flexWrap: 'wrap', rowGap: 2, padding: '6px 16px' }}
             onClick={() => { navigator.clipboard.writeText('chrome://extensions'); showToast('Đã chép chrome://extensions'); }}>
             <Copy size={16} aria-hidden="true" /> Chép địa chỉ <Code>chrome://extensions</Code>
           </button>

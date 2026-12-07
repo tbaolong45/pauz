@@ -187,7 +187,7 @@ export default function Play() {
       </div>
 
       {short ? (
-        <form key={item.idx} className="play-short" onSubmit={(e) => { e.preventDefault(); submitShort(); }}>
+        <form key={`short-${item.idx}`} className="play-short" onSubmit={(e) => { e.preventDefault(); submitShort(); }}>
           <label htmlFor="short-answer" className="small" style={{ fontWeight: 700 }}>Đáp án của bạn</label>
           <div className="row">
             <input id="short-answer" className="input" autoFocus autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="send"
@@ -248,7 +248,8 @@ function Stimulus({ payload }: { payload: Payload }) {
   if (payload.type === 'stroop')
     return <div className="num" style={{ fontSize: 'clamp(3rem, 9vw, 5rem)', color: payload.color, letterSpacing: 2 }} aria-label={`Chữ ${payload.word}`}>{payload.word}</div>;
   if (payload.type === 'flanker')
-    return <div className="num" style={{ fontSize: 'clamp(2.4rem, 8vw, 4.5rem)', letterSpacing: 4 }} aria-label={`Dãy mũi tên ${payload.arrows}`}>{payload.arrows}</div>;
+    // cỡ chữ theo số mũi tên: dãy 9 mũi tên (cấp Rất khó) không được tràn khỏi thẻ trên điện thoại hẹp
+    return <div className="num" style={{ fontSize: `clamp(1.2rem, ${(58 / payload.arrows.length).toFixed(2)}vw, 4.5rem)`, letterSpacing: 4, whiteSpace: 'nowrap' }} aria-label={`Dãy mũi tên ${payload.arrows}`}>{payload.arrows}</div>;
   const s = 120;
   return (
     <svg width={s} height={s} viewBox="0 0 100 100" role="img" aria-label="Hình cần phản xạ" style={{ display: 'block', margin: '0 auto' }}>
