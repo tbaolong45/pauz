@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, Flame, Timer, X } from 'lucide-react';
+import { ArrowRight, Check, Flame, Lightbulb, Sparkles, Timer, X } from 'lucide-react';
 import { useApp } from '../lib/app';
 import { rpc, supabase } from '../lib/supabase';
 import { Bar, CountUp, useConfetti, useNow } from '../components/ui';
@@ -11,11 +11,10 @@ type Payload =
   | { type: 'gonogo'; shape: 'circle' | 'square' | 'triangle'; color: string }
   | null;
 
-type Item = { idx: number; total: number; level: number; prompt: string; options: string[]; payload: Payload; elapsed_ms: number; combo: number; round_points: number };
-type Result = { correct: boolean; answer: number; points: number; bonus: number; combo: number; elapsed_ms: number; round_points: number; done: boolean };
+type Item = { idx: number; total: number; level: number; prompt: string; options: string[]; payload: Payload; time_limit: number; ai: boolean; elapsed_ms: number; combo: number; round_points: number };
+type Result = { correct: boolean; answer: number; points: number; bonus: number; combo: number; elapsed_ms: number; round_points: number; done: boolean; explain: string | null };
 type Round = { correct: number; total_points: number; max_combo: number; topic: string };
 
-const LIMIT_MS = 15000;
 const LEVEL = ['', 'Dễ', 'Trung bình', 'Khó', 'Rất khó'];
 
 export default function Play() {
@@ -46,7 +45,7 @@ export default function Play() {
         return;
       }
       setItem(it);
-      setDeadline(Date.now() - it.elapsed_ms + LIMIT_MS);
+      setDeadline(Date.now() - it.elapsed_ms + it.time_limit * 1000);
       sending.current = false;
     } catch (e) {
       setErr((e as Error).message);
@@ -62,7 +61,8 @@ export default function Play() {
     try {
       const r = await rpc<Result>('answer_item', { p_round: roundId, p_idx: item.idx, p_choice: choice });
       setResult(r);
-      window.setTimeout(load, r.correct ? 1100 : 1700);
+      // sai mà có giải thích: chờ người chơi đọc xong rồi bấm "Câu tiếp"
+      if (r.correct || !r.explain) window.setTimeout(load, r.correct ? 1100 : 1700);
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -86,6 +86,19 @@ export default function Play() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [item, result, answer]);
+
+  const waiting = !!result && !result.correct && !!result.explain;
+  const explainRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!waiting) return;
+    // một lần khi giải thích hiện ra (đồng hồ re-render 10 lần/giây, không được cuộn/focus lại mỗi lần)
+    explainRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    nextRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); load(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [waiting, load]);
 
   const left = Math.max(0, deadline - now);
   useEffect(() => {
@@ -123,11 +136,16 @@ export default function Play() {
     return '#fff';
   };
   const twoChoice = item.options.length === 2;
+  const limitMs = item.time_limit * 1000;
+  const long = item.prompt.length > 140 || item.prompt.includes('\n');
 
   return (
     <div className="play">
       <div className="row between wrap" style={{ marginBottom: 12 }}>
-        <span className="chip">Câu {item.idx + 1}/{item.total} · {LEVEL[item.level]}</span>
+        <div className="row">
+          <span className="chip">Câu {item.idx + 1}/{item.total} · {LEVEL[item.level]}</span>
+          {item.ai && <span className="chip" style={{ background: 'var(--sky)' }} title="Câu hỏi do AI sinh, đã kiểm tra chéo với nguồn trên web"><Sparkles size={14} aria-hidden="true" /> AI sinh</span>}
+        </div>
         <div className="row">
           {(result?.combo ?? item.combo) >= 2 && <span key={result?.combo ?? item.combo} className="chip pulse" style={{ background: 'var(--orange)' }}><Flame size={14} aria-hidden="true" /> Combo {result?.combo ?? item.combo}</span>}
           <span className="chip" style={{ background: 'var(--yellow)' }}><CountUp value={result?.round_points ?? item.round_points} /> điểm</span>
@@ -136,16 +154,17 @@ export default function Play() {
 
       <div className="row" style={{ marginBottom: 16 }}>
         <Timer size={18} aria-hidden="true" />
-        <div style={{ flex: 1 }}><Bar value={result ? 0 : left} max={LIMIT_MS} color={left < 5000 ? 'var(--red)' : 'var(--violet)'} label="Thời gian còn lại" /></div>
-        <span className="num" style={{ width: 32, textAlign: 'right' }}>{Math.ceil(left / 1000)}</span>
+        <div style={{ flex: 1 }}><Bar value={result ? 0 : Math.min(left, limitMs)} max={limitMs} color={left * 3 < limitMs ? 'var(--red)' : 'var(--violet)'} label="Thời gian còn lại" /></div>
+        <span className="num" style={{ minWidth: 32, textAlign: 'right' }}>{Math.ceil(Math.min(left, limitMs) / 1000)}</span>
       </div>
 
       <div key={item.idx} className={`card${result ? (result.correct ? ' pop' : ' shake') : ''}`}
-        style={{ padding: 32, textAlign: 'center', position: 'relative',
+        style={{ padding: long ? 'clamp(18px, 4vw, 32px)' : 32, textAlign: 'center', position: 'relative',
           background: result ? (result.correct ? 'var(--mint-soft)' : 'var(--pink-soft)') : '#fff', transition: 'background 200ms' }}>
         {result?.correct && <span className="float-pts" aria-hidden="true">+{result.points + result.bonus}</span>}
         <Stimulus payload={item.payload} />
-        <h2 style={{ fontSize: item.payload ? '1.2rem' : 'clamp(1.4rem, 3vw, 2rem)', marginTop: item.payload ? 16 : 0 }}>{item.prompt}</h2>
+        <h2 className={long ? 'play-passage' : undefined}
+          style={long ? undefined : { fontSize: item.payload ? '1.2rem' : 'clamp(1.4rem, 3vw, 2rem)', marginTop: item.payload ? 16 : 0 }}>{item.prompt}</h2>
       </div>
 
       <div className={`grid ${twoChoice ? 'grid-2' : 'grid-2'}`} style={{ marginTop: 20, gap: 14 }}>
@@ -167,6 +186,13 @@ export default function Play() {
           result.correct
             ? <p className="num" style={{ fontSize: '1.5rem', color: '#047857' }}>Chính xác! +{result.points}{result.bonus > 0 && ` · Combo +${result.bonus}`} <span className="small muted">({(result.elapsed_ms / 1000).toFixed(1)} giây)</span></p>
             : <p className="num" style={{ fontSize: '1.5rem', color: 'var(--red)' }}>{picked === -1 ? 'Hết giờ!' : 'Chưa đúng rồi'}</p>
+        )}
+        {waiting && (
+          <div className="card tint-yellow play-explain" ref={explainRef}>
+            <p className="row" style={{ fontWeight: 700, gap: 6 }}><Lightbulb size={18} aria-hidden="true" /> Giải thích</p>
+            <p>{result.explain}</p>
+            <button className="btn primary" onClick={load} ref={nextRef}>{result.done ? 'Xem kết quả' : 'Câu tiếp'} <ArrowRight size={16} aria-hidden="true" /></button>
+          </div>
         )}
         {!result && (
           <p className="small muted">

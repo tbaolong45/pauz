@@ -1,4 +1,4 @@
-import { BookA, Calculator, Globe2, Landmark, Languages, MapPin, UtensilsCrossed, Zap, type LucideIcon } from 'lucide-react';
+import { BookA, Brain, Calculator, Coins, Compass, Globe2, Landmark, Languages, Lightbulb, MapPin, Telescope, UtensilsCrossed, Zap, type LucideIcon } from 'lucide-react';
 import type { Topic } from './types';
 
 /** Icon + màu nhấn cho từng chủ đề (màu là tên token: violet, pink, sky, ...). */
@@ -10,6 +10,11 @@ const ICONS: Record<string, [LucideIcon, string]> = {
   'ky-quan-the-gioi': [Landmark, 'yellow'],
   'tieng-viet': [BookA, 'mint'],
   'tieng-anh': [Languages, 'sky'],
+  'kham-pha-the-gioi': [Compass, 'mint'],
+  'dieu-thu-vi-quanh-ta': [Lightbulb, 'yellow'],
+  'bi-mat-nao-bo': [Brain, 'pink'],
+  'su-that-tien-bac': [Coins, 'orange'],
+  'bi-an-chua-giai': [Telescope, 'violet'],
 };
 
 export const topicLook = (slug: string): [LucideIcon, string] => ICONS[slug] ?? [Globe2, 'violet'];

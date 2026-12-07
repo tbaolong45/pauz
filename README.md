@@ -30,7 +30,7 @@ cd web
 cp .env.example .env.local    # điền VITE_SUPABASE_ANON_KEY từ `npx supabase status`
 npm install
 npm run dev                   # http://127.0.0.1:5173
-npx supabase functions serve  # (thư mục gốc) edge function ext-session: extension tự đăng nhập theo web
+npx supabase functions serve  # (thư mục gốc) edge function ext-session (extension đăng nhập theo web) và gen-questions
 ```
 
 - Đăng ký bằng email chạy ngay ở local (không cần xác nhận email).
@@ -47,7 +47,8 @@ Mở `chrome://extensions`, bật Developer mode, "Load unpacked" chọn thư m�
 ## Kiểm tra
 
 ```sh
-npx supabase test db          # 76 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt, quyền xem avatar
+npx supabase test db          # 106 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt, quyền xem avatar, câu AI
+node --test supabase/functions/gen-questions/lib.test.ts  # máy sinh đề: lọc câu, kiểm chứng, giá
 node extension/sites.test.js  # blacklist (vùng nào bị tính / tự do)
 cd web && npm run build && npm run lint
 ```
@@ -57,6 +58,10 @@ cd web && npm run build && npm run lint
 1. Sửa `supabase/seed/questions.json` (mỗi câu: `topic`, `level` 1–4, `prompt`, `options`, `answer` là chỉ số từ 0, `review`).
 2. `node scripts/build-seed.mjs` (script tự kiểm tra cấp, đáp án, phương án trùng).
 3. `npx supabase db reset` ở local, hoặc chạy `supabase/seed.sql` trên dự án cloud.
+
+### Câu hỏi do AI sinh (quyết định 70)
+
+Edge function `gen-questions` sinh thêm câu mỗi đêm (workflow `gen-questions.yml`, chạy tay được ở tab Actions). Secrets trên Supabase: `DEEPSEEK_API_KEY`, `GEN_SECRET` (GitHub cũng cần secret `GEN_SECRET` giống hệt). Câu AI có `source = 'ai'`, `explain`, `sources`; xóa câu sai thẳng trong bảng `questions`. Chi phí: `select date_trunc('month', at), sum(cost_usd) from ai_usage group by 1`.
 
 ## Đưa lên cloud (bản dùng thử)
 
@@ -74,6 +79,4 @@ Build tay cho host khác: `VITE_BASE=/ npm run build` trong `web/`, host `web/di
 
 - **Android** (chặn trong app, màn khóa đè, chống gỡ app). Extension máy tính đã có; Firefox/Safari chưa hỗ trợ.
 - Mục tiêu mỗi lần lướt, ghép Buddy ẩn danh, thử thách nhóm hằng tuần + Weekly Wrap, khung viền, push (FCM).
-- Bộ câu hỏi tự sinh theo cấp (feedback A3): tạm không làm, dùng bộ câu hỏi có sẵn.
 - Nhập mức dùng nền (baseline) cho người chỉ dùng web.
-- Nhóm 3 (Đọc hiểu): chờ nhóm gửi đoạn văn.

@@ -105,6 +105,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Màn chơi: căn giữa theo chiều dọc */
 .play { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.play-passage { font-size: 1.05rem; font-weight: 600; line-height: 1.6; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.play-explain { text-align: left; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin-top: 8px; scroll-margin-bottom: 96px; } /* chừa chỗ thanh điều hướng dưới trên mobile */
+.play-explain p { margin: 0; line-height: 1.55; }
 .bottom-nav { display: none; }
 
 @media (max-width: 900px) {

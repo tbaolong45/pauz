@@ -7,7 +7,7 @@ const LETTERS = ['P', 'a', 'u', 'z'];
 const TINTS = ['violet', 'sky', 'mint', 'pink', 'orange', 'yellow'];
 const FEATURES = [
   { icon: Hourglass, tint: 'sky', title: 'Bình thời gian', body: 'Mỗi ngày bạn có một bình phút lướt. Cạn bình thì mạng xã hội tạm khóa.' },
-  { icon: Brain, tint: 'violet', title: 'Kiếm phút bằng não', body: 'Chơi Mini training 15 giây hoặc Lock-in học tập trung để đổi điểm ra phút lướt.' },
+  { icon: Brain, tint: 'violet', title: 'Kiếm phút bằng não', body: 'Chơi Mini training trả lời nhanh hoặc Lock-in học tập trung để đổi điểm ra phút lướt.' },
   { icon: Users, tint: 'mint', title: 'Có nhóm bạn đồng hành', body: 'Xếp hạng tuần, streak nhóm, và cần bạn duyệt mới được tắt chặn.' },
   { icon: Puzzle, tint: 'yellow', title: 'Extension máy tính', body: 'Chặn Newsfeed, Reels, Shorts, TikTok. Tin nhắn và video bài giảng vẫn dùng tự do.' },
 ];

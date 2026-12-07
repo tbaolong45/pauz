@@ -30,7 +30,7 @@ export default function Training() {
       <div className="page-head">
         <div>
           <h1>Mini training</h1>
-          <p className="muted">10 câu mỗi lượt, 15 giây mỗi câu. Trả lời càng nhanh càng nhiều điểm.</p>
+          <p className="muted">10 câu mỗi lượt, mỗi câu 15–90 giây tùy độ dài và độ khó. Trả lời càng nhanh càng nhiều điểm.</p>
         </div>
       </div>
 
@@ -41,7 +41,7 @@ export default function Training() {
           ))}
         </div>
         <p className="small" style={{ marginTop: 12 }}>
-          Nhanh ≤ 5 giây: <b>×1.5</b> · ≤ 10 giây: <b>×1.2</b> · Combo đúng liên tiếp 3 / 5 / 10 câu: thưởng <b>+5 / +10 / +20</b>
+          Nhanh trong 1/3 thời gian: <b>×1.5</b> · trong 2/3: <b>×1.2</b> · Combo đúng liên tiếp 3 / 5 / 10 câu: thưởng <b>+5 / +10 / +20</b>
         </p>
       </div>
 

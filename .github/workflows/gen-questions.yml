@@ -1,0 +1,35 @@
+# Sinh câu hỏi bằng AI mỗi đêm (quyết định 70): gọi edge function gen-questions, mỗi lần 3 lô × 8 câu.
+# 18:00 UTC = 01:00 giờ Việt Nam, giờ thấp điểm của DeepSeek (giá một nửa). Function tự dừng khi đủ câu hoặc chạm trần 5 USD/tháng.
+# Cần secret GEN_SECRET (trùng secret cùng tên trên Supabase) và 2 repository variables của pages.yml.
+name: Sinh câu hỏi AI
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+    inputs:
+      calls:
+        description: Số lần gọi (mỗi lần 3 lô)
+        default: '4'
+
+concurrency:
+  group: gen-questions
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gọi gen-questions
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          ANON: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          GEN_SECRET: ${{ secrets.GEN_SECRET }}
+          CALLS: ${{ inputs.calls || '4' }}
+        run: |
+          for i in $(seq 1 "$CALLS"); do
+            r=$(curl -sS --fail-with-body -X POST "$URL/functions/v1/gen-questions" --max-time 170 \
+              -H "Authorization: Bearer $ANON" -H "x-gen-secret: $GEN_SECRET" -H 'Content-Type: application/json' \
+              -d '{"batches":3}') || { echo "$r"; exit 1; }  # lỗi HTTP (401, 500, gateway) làm job đỏ
+            echo "$r"
+            echo "$r" | grep -q '"stop":"done"' || break
+          done
