@@ -1,11 +1,10 @@
-# Sinh câu hỏi bằng AI mỗi đêm (quyết định 70): gọi edge function gen-questions, mỗi lần 3 lô × 8 câu.
-# 18:00 UTC = 01:00 giờ Việt Nam, giờ thấp điểm của DeepSeek (giá một nửa). Function tự dừng khi đủ câu hoặc chạm trần 5 USD/tháng.
+# Sinh câu hỏi bằng AI (quyết định 70): gọi edge function gen-questions, mỗi lần 3 lô × 8 câu. Function tự dừng khi đủ câu hoặc chạm trần 5 USD/tháng.
+# Chỉ chạy tay (tab Actions): kho câu đang giữ cố định, chưa sinh tự động mỗi đêm. Muốn bật lại: thêm
+#   schedule: [{ cron: '0 18 * * *' }]   # 01:00 giờ Việt Nam, giờ thấp điểm của DeepSeek (giá một nửa)
 # Cần secret GEN_SECRET (trùng secret cùng tên trên Supabase) và 2 repository variables của pages.yml.
 name: Sinh câu hỏi AI
 
 on:
-  schedule:
-    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       calls:

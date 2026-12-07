@@ -61,7 +61,7 @@ cd web && npm run build && npm run lint
 
 ### Câu hỏi do AI sinh (quyết định 70)
 
-Edge function `gen-questions` sinh thêm câu mỗi đêm (workflow `gen-questions.yml`, chạy tay được ở tab Actions). Secrets trên Supabase: `DEEPSEEK_API_KEY`, `GEN_SECRET` (GitHub cũng cần secret `GEN_SECRET` giống hệt). Câu AI có `source = 'ai'`, `explain`, `sources`; xóa câu sai thẳng trong bảng `questions`. Chi phí: `select date_trunc('month', at), sum(cost_usd) from ai_usage group by 1`.
+Edge function `gen-questions` sinh thêm câu khi chạy tay workflow `gen-questions.yml` ở tab Actions (lịch chạy mỗi đêm đang tắt: kho câu giữ cố định). Secrets trên Supabase: `DEEPSEEK_API_KEY`, `GEN_SECRET` (GitHub cũng cần secret `GEN_SECRET` giống hệt). Câu AI có `source = 'ai'`, `explain`, `sources`; xóa câu sai thẳng trong bảng `questions`. Chi phí: `select date_trunc('month', at), sum(cost_usd) from ai_usage group by 1`.
 
 Chủ đề **Toán lớp 5–12** (quyết định 71) dùng prompt riêng (`MATH_GEN_SYSTEM` trong `lib.ts`): trắc nghiệm và câu tự gõ số (`kind = 'short'`, đáp án ở `answer_text`), công thức LaTeX trong `$...$` (web vẽ bằng KaTeX), thời gian nghĩ `think_s`. Giám khảo Toán tự giải lại ở chế độ suy nghĩ thay vì tìm web.
 
