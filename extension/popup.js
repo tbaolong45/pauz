@@ -63,8 +63,8 @@ function loginView(appUrl, err = '', email = '') {
     ${appUrl ? '<p class="small muted center">Chưa có tài khoản? <button type="button" class="ghost" id="signup">Đăng ký trên Pauz</button></p>' : ''}
   </form>`;
   (email ? $('#pw') : $('#email')).focus();
-  $('#signup') && ($('#signup').onclick = () => chrome.tabs.create({ url: appUrl }));
-  $('#open-app') && ($('#open-app').onclick = () => chrome.tabs.create({ url: appUrl }));
+  $('#signup') && ($('#signup').onclick = () => chrome.tabs.create({ url: `${appUrl}login?mode=up` }));
+  $('#open-app') && ($('#open-app').onclick = () => chrome.tabs.create({ url: `${appUrl}login` }));
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     e.submitter.disabled = true;

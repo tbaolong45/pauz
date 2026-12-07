@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Zap } from 'lucide-react';
 import { errorText, supabase } from '../lib/supabase';
 
@@ -9,7 +9,8 @@ const GOOGLE = import.meta.env.VITE_ENABLE_GOOGLE === 'true';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
 
 export default function Login() {
-  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<'in' | 'up'>(params.get('mode') === 'up' ? 'up' : 'in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
@@ -39,9 +40,9 @@ export default function Login() {
   return (
     <div className="center-screen">
       <div className="card" style={{ width: 'min(440px, 100%)', padding: 32 }}>
-        <div className="brand" style={{ padding: 0, marginBottom: 20 }}>
+        <Link to="/" className="brand" style={{ padding: 0, marginBottom: 20, textDecoration: 'none' }}>
           <span className="brand-mark"><Zap size={20} aria-hidden="true" /></span>Pauz
-        </div>
+        </Link>
         <h1 style={{ fontSize: '1.9rem' }}>{mode === 'in' ? 'Chào mừng trở lại!' : 'Tạo tài khoản'}</h1>
         <p className="muted" style={{ margin: '6px 0 20px' }}>Lướt ít lại, sống nhiều hơn. Kiếm phút lướt bằng chính nỗ lực của bạn.</p>
 

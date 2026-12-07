@@ -15,6 +15,7 @@ import Faq from './pages/Faq';
 import Extension from './pages/Extension';
 import Uninstalled from './pages/Uninstalled';
 import Privacy from './pages/Privacy';
+import Welcome from './pages/Welcome';
 
 const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
@@ -65,6 +66,8 @@ export default function App() {
         <Routes>
           <Route path="faq" element={<main className="main"><Faq /></main>} />
           <Route path="privacy" element={<main className="main"><Privacy /></main>} />
+          <Route index element={<Welcome />} />
+          {/* đường dẫn khác (vd. /uninstalled) giữ nguyên URL: đăng nhập xong trang đó hiện ra */}
           <Route path="*" element={<Login />} />
         </Routes>
       )}
