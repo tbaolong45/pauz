@@ -43,6 +43,8 @@ jobs:
           PAUZ_APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       # SPA: GitHub Pages trả 404.html cho mọi đường dẫn lạ, nên 404.html = index.html
       - run: cp dist/index.html dist/404.html
+      # Trang cần trả 200 khi mở thẳng (URL chính sách quyền riêng tư / hỗ trợ khai trên Chrome Web Store)
+      - run: for r in privacy faq extension; do mkdir -p dist/$r && cp dist/index.html dist/$r/index.html; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

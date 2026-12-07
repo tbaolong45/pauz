@@ -14,6 +14,7 @@ import Profile from './pages/Profile';
 import Faq from './pages/Faq';
 import Extension from './pages/Extension';
 import Uninstalled from './pages/Uninstalled';
+import Privacy from './pages/Privacy';
 
 const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
@@ -42,6 +43,7 @@ function Routed() {
         <Route path="faq" element={<Faq />} />
         <Route path="extension" element={<Extension />} />
         <Route path="uninstalled" element={<Uninstalled />} />
+        <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -60,6 +62,7 @@ export default function App() {
       ) : (
         <Routes>
           <Route path="faq" element={<main className="main"><Faq /></main>} />
+          <Route path="privacy" element={<main className="main"><Privacy /></main>} />
           <Route path="*" element={<Login />} />
         </Routes>
       )}
