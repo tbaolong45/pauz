@@ -1,9 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AVATAR_ICONS, photoUrl, type Look } from '../lib/avatar';
 
-export function Avatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
+/** Ảnh tải lên (nếu được xem), không thì hình có sẵn, không nữa thì chữ cái đầu. id cần để lấy ảnh. */
+export function Avatar({ id, p, size = 40 }: { id?: string; p: Look; size?: number }) {
+  const key = id && p.avatar_photo_at ? `${id}:${p.avatar_photo_at}` : null;
+  const [got, setGot] = useState<[string, string | null] | null>(null);
+  useEffect(() => {
+    if (!id || !p.avatar_photo_at) return;
+    let live = true;
+    photoUrl(id, p.avatar_photo_at).then((u) => { if (live) setGot([`${id}:${p.avatar_photo_at}`, u]); });
+    return () => { live = false; };
+  }, [id, p.avatar_photo_at]);
+  const url = got && got[0] === key ? got[1] : null;
+  const Icon = p.avatar_icon ? AVATAR_ICONS[p.avatar_icon]?.[0] : undefined;
   return (
-    <span className="avatar" style={{ background: color, width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
-      {name.trim().charAt(0).toUpperCase() || '?'}
+    <span className="avatar" style={{ background: p.avatar_color, width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
+      {url ? <img src={url} alt="" onError={() => setGot([key!, null])} />
+        : Icon ? <Icon size={Math.round(size * 0.56)} strokeWidth={2.4} />
+        : p.display_name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   );
 }

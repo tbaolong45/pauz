@@ -1,25 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle2, Copy, Download, KeyRound, Puzzle, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useApp } from '../lib/app';
 import { rpc, supabase } from '../lib/supabase';
 import { EXT_ZIP, useExtension } from '../lib/extension';
 import { useToast } from '../components/ui';
 
-const STEPS = [
-  'Bấm "Tải extension" và giải nén file zip (được thư mục pauz-extension).',
-  'Mở trang chrome://extensions trên Chrome, Edge, Cốc Cốc hoặc Brave (dán vào thanh địa chỉ).',
-  'Bật "Chế độ dành cho nhà phát triển" (Developer mode) ở góc phải.',
-  'Bấm "Tải tiện ích đã giải nén" (Load unpacked) rồi chọn thư mục pauz-extension.',
-  'Ghim biểu tượng Pauz trên thanh công cụ, bấm vào và đăng nhập bằng tài khoản Pauz này.',
+const Code = ({ children }: { children: ReactNode }) => <code className="code">{children}</code>;
+
+// In đậm: nút/mục cần bấm. Code: địa chỉ, tên thư mục. Nghiêng: nhãn tiếng Anh, ghi chú.
+const STEPS: ReactNode[] = [
+  <>Bấm <b>Tải extension</b> rồi giải nén file zip. Bạn sẽ có thư mục <Code>pauz-extension</Code>.</>,
+  <>Mở <Code>chrome://extensions</Code> trên Chrome, Edge, Cốc Cốc hoặc Brave <i>(dán vào thanh địa chỉ)</i>.</>,
+  <>Bật <b>Chế độ dành cho nhà phát triển</b> <i>(Developer mode)</i> ở góc trên bên phải.</>,
+  <>Bấm <b>Tải tiện ích đã giải nén</b> <i>(Load unpacked)</i> và chọn thư mục <Code>pauz-extension</Code>.</>,
+  <><b>Ghim</b> biểu tượng Pauz lên thanh công cụ, bấm vào và <b>đăng nhập bằng tài khoản Pauz này</b>.</>,
 ];
 
-const DOES = [
-  'Tính giờ lướt khi tab đang mở và cửa sổ đang chọn, trừ dần vào bình thời gian.',
-  'Chỉ tính các khu vực gây nghiện: Newsfeed, Reels, Stories, Watch của Facebook; Home, Reels, Explore của Instagram; trang chủ và Shorts của YouTube; toàn bộ TikTok. Tin nhắn, Groups, tìm kiếm YouTube vẫn dùng tự do.',
-  'Bình cạn: đếm ngược 10 giây rồi khóa trang, mời chơi Mini training hoặc học để nạp thêm.',
-  'Hết hạn mức ngày: nhắc lại Việc hôm nay, so sánh với bạn cùng nhóm, có nút Bỏ cuộc (10 phút, tối đa 3 lần/ngày, lý do gửi vào nhóm).',
-  'Đang Lock-in mà mở trang mạng xã hội: cảnh báo 5 giây, ở lại thì phiên học bị dừng.',
-  'Tắt chặn hoặc gỡ extension: cần mã duyệt 6 số từ bạn cùng nhóm, hoặc chờ 24 giờ. Gỡ mà chưa được duyệt thì nhóm sẽ được báo.',
+const DOES: [string, ReactNode][] = [
+  ['Tính giờ lướt', <>khi tab đang mở <i>và</i> cửa sổ đang được chọn, trừ dần vào bình thời gian.</>],
+  ['Chỉ tính khu vực gây nghiện', <>Newsfeed, Reels, Stories, Watch của Facebook; Home, Reels, Explore của Instagram; trang chủ và Shorts của YouTube; toàn bộ TikTok. <i>Tin nhắn, Groups, tìm kiếm YouTube vẫn dùng tự do.</i></>],
+  ['Bình cạn', <>đếm ngược <b>10 giây</b> rồi khóa trang, mời chơi Mini training hoặc học để nạp thêm.</>],
+  ['Hết hạn mức ngày', <>nhắc lại Việc hôm nay, so sánh với bạn cùng nhóm. Có nút Bỏ cuộc <i>(10 phút, tối đa 3 lần/ngày, lý do gửi vào nhóm)</i>.</>],
+  ['Đang Lock-in', <>mà mở trang mạng xã hội thì có cảnh báo <b>5 giây</b>. Ở lại thì phiên học bị dừng.</>],
+  ['Tắt chặn hoặc gỡ', <>cần <b>mã duyệt 6 số</b> từ bạn cùng nhóm, hoặc chờ 24 giờ. Gỡ khi chưa được duyệt thì nhóm sẽ được báo.</>],
 ];
 
 export default function Extension() {
@@ -64,7 +67,7 @@ export default function Extension() {
           </div>
           <ol className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 12 }}>
             {STEPS.map((t, i) => (
-              <li key={t} className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+              <li key={i} className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
                 <span className="icon-chip num" style={{ background: '#fff', width: 32, height: 32, flexShrink: 0 }}>{i + 1}</span>
                 <span style={{ paddingTop: 4 }}>{t}</span>
               </li>
@@ -72,22 +75,22 @@ export default function Extension() {
           </ol>
           <button className="btn sm" style={{ alignSelf: 'flex-start' }}
             onClick={() => { navigator.clipboard.writeText('chrome://extensions'); showToast('Đã chép chrome://extensions'); }}>
-            <Copy size={16} aria-hidden="true" /> Chép địa chỉ chrome://extensions
+            <Copy size={16} aria-hidden="true" /> Chép địa chỉ <Code>chrome://extensions</Code>
           </button>
-          <p className="small muted">Bản dùng thử cài thủ công vì chưa đưa lên Chrome Web Store. Chưa hỗ trợ Firefox và Safari.</p>
+          <p className="small muted"><i>Bản dùng thử nên cài thủ công, vì chưa lên Chrome Web Store. Chưa hỗ trợ Firefox và Safari.</i></p>
         </section>
 
         <div className="stack" style={{ gap: 20 }}>
           <section className="card stack" aria-labelledby="does-h">
             <h2 id="does-h">Extension làm gì?</h2>
             <ul className="stack" style={{ margin: 0, paddingLeft: 20, gap: 8 }}>
-              {DOES.map((t) => <li key={t}>{t}</li>)}
+              {DOES.map(([head, body]) => <li key={head}><b>{head}:</b> {body}</li>)}
             </ul>
           </section>
           <section className="card tint-sky stack" aria-labelledby="perm-h">
             <h2 id="perm-h">Quyền extension xin</h2>
-            <p className="small"><b>Trang được đọc địa chỉ:</b> tiktok.com, facebook.com, instagram.com, youtube.com và trang Pauz. Không đọc nội dung, tin nhắn hay mật khẩu.</p>
-            <p className="small"><b>Quyền khác:</b> lưu trạng thái đăng nhập (storage), hẹn giờ đồng bộ (alarms), thông báo khi bình sắp cạn (notifications).</p>
+            <p className="small"><b>Trang được đọc địa chỉ:</b> tiktok.com, facebook.com, instagram.com, youtube.com và trang Pauz. <i>Không</i> đọc nội dung, tin nhắn hay mật khẩu.</p>
+            <p className="small"><b>Quyền khác:</b> lưu trạng thái đăng nhập <i>(storage)</i>, hẹn giờ đồng bộ <i>(alarms)</i>, thông báo khi bình sắp cạn <i>(notifications)</i>.</p>
           </section>
           {protection === false && (
             <section className="card stack" style={{ background: '#FFE4E8' }}>

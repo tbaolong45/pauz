@@ -2,6 +2,8 @@ export type Profile = {
   id: string;
   display_name: string;
   avatar_color: string;
+  avatar_icon: string | null;
+  avatar_photo_at: string | null;
   daily_limit_min: number;
   interests: string[];
   goal: string | null;

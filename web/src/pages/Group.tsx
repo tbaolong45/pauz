@@ -5,8 +5,9 @@ import { rpc } from '../lib/supabase';
 import Chat, { type People } from '../components/Chat';
 import { Avatar, Bar, CountUp, fmtPts, useToast } from '../components/ui';
 import { STREAK_GOAL } from '../lib/rules';
+import type { Look } from '../lib/avatar';
 
-type Member = { id: string; display_name: string; avatar_color: string; week_points: number; today_points: number; streak: number; top1_last_week: boolean };
+type Member = Look & { id: string; week_points: number; today_points: number; streak: number; top1_last_week: boolean };
 type Overview = { group: { id: string; name: string; invite_code: string }; group_streak: number; members: Member[] } | null;
 
 export default function Group() {
@@ -57,7 +58,7 @@ export default function Group() {
             {ov.members.map((m, i) => (
               <li key={m.id} className="card row lift" style={{ padding: 12, boxShadow: 'var(--shadow-sm)', background: m.id === session.user.id ? 'var(--yellow-soft)' : '#fff' }}>
                 <span className="num" style={{ width: 24, fontSize: '1.3rem' }}>{i + 1}</span>
-                <Avatar name={m.display_name} color={m.avatar_color} size={36} />
+                <Avatar id={m.id} p={m} size={36} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="row" style={{ gap: 6, fontWeight: 700 }}>
                     <span className="name-tag" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.display_name}</span>

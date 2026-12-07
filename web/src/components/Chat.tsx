@@ -4,8 +4,9 @@ import { rpc, supabase } from '../lib/supabase';
 import { useApp } from '../lib/app';
 import type { Message } from '../lib/types';
 import { Avatar } from './ui';
+import type { Look } from '../lib/avatar';
 
-export type People = Record<string, { display_name: string; avatar_color: string }>;
+export type People = Record<string, Look>;
 type Reaction = { message_id: number; user_id: string; kind: string };
 
 const REACTIONS: [string, LucideIcon, string][] = [
@@ -98,7 +99,7 @@ export default function Chat({ column, id, people, onStranger }: {
           if (m.kind === 'system') return <SystemCard key={m.id} m={m} mine={mineMsg} closed={done.has(m.meta?.request_id)} />;
           return (
             <div key={m.id} className="row msg-in" style={{ alignItems: 'flex-start', flexDirection: mineMsg ? 'row-reverse' : 'row' }}>
-              <Avatar name={name} color={p?.avatar_color ?? '#5B5876'} size={34} />
+              <Avatar id={m.user_id ?? undefined} p={p ?? { display_name: name, avatar_color: '#5B5876' }} size={34} />
               <div style={{ maxWidth: '75%' }}>
                 <div className="small muted" style={{ textAlign: mineMsg ? 'right' : 'left' }}>
                   <span className="name-tag">{mineMsg ? 'Bạn' : name}</span> · {new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}

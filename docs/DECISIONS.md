@@ -180,6 +180,7 @@ Thiết kế UI: https://claude.ai/artifact/AGbwLQctBAXtpk4vQJsvU1
 | 66 | Extension đăng nhập thế nào? | Phiên riêng (email + mật khẩu trong popup), không dùng chung token với web để tránh xung đột refresh token. Đang bật chặn thì **không cho đăng xuất** (đăng xuất = lách chặn). |
 | 67 | Chrome không cho chặn gỡ / tắt extension. Xử lý sao? | Giống quyết định 29: **rào cản tâm lý**. Gỡ extension sẽ mở trang Pauz báo cho nhóm, ghi rõ đã được duyệt hay chưa. Tắt extension trong chrome://extensions thì không phát hiện được. |
 | 68 | Bình cạn hoặc hết hạn mức trên máy tính hiển thị gì? | Bình cạn giữa lúc xem: banner 10 giây rồi khóa (quyết định 20); vào trang khi đã cạn: khóa ngay. Màn khóa: Mini training / Lock-in / Đổi điểm / Bỏ cuộc. Hết hạn mức ngày: nhắc Việc hôm nay + so sánh với nhóm + Bỏ cuộc. |
+| 69 | Avatar: chỉ chọn màu hay được đặt hình / tải ảnh (FINAL 2.1 bước 2, tab Profile)? | Cả hai: **22 hình có sẵn** (`profiles.avatar_icon`, null = chữ cái đầu) trên 6 màu nền, và **ảnh tải lên** (cắt vuông 256px, webp, ≤ 1 MB, bucket `avatars` riêng tư). Ảnh **chỉ bạn cùng nhóm xem được** (RLS Storage qua `private.same_group`); người chỉ cùng phòng học và buddy ẩn danh (quyết định 33) thấy hình có sẵn. *(Chủ dự án chọn 07/12/2026.)* |
 
 ## Việc cần nhóm xác nhận trước khi code
 

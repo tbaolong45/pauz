@@ -18,7 +18,13 @@ const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
 function Routed() {
   const { profile } = useApp();
-  if (!profile.onboarded || !profile.committed_at) return <Onboarding />;
+  // Trang cài extension mở được giữa chừng onboarding (nút "Cài extension" ở bước quyền mở nó trong tab mới).
+  if (!profile.onboarded || !profile.committed_at) return (
+    <Routes>
+      <Route path="extension" element={<main className="main"><Extension /></main>} />
+      <Route path="*" element={<Onboarding />} />
+    </Routes>
+  );
   return (
     <Routes>
       <Route element={<Layout />}>

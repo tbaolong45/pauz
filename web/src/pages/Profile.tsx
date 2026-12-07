@@ -4,7 +4,7 @@ import { Award, CircleHelp, ImageDown, Flame, LogOut, RotateCcw, Trophy } from '
 import { useApp } from '../lib/app';
 import { errorText, supabase } from '../lib/supabase';
 import { STREAK_BADGES } from '../lib/rules';
-import { AVATAR_COLORS } from './Onboarding';
+import AvatarPicker from '../components/AvatarPicker';
 import { Avatar, fmtPts, useToast } from '../components/ui';
 import WeekChart from '../components/WeekChart';
 import StreakShare from '../components/StreakShare';
@@ -13,6 +13,7 @@ export default function Profile() {
   const { profile, summary, topics, saveProfile } = useApp();
   const [name, setName] = useState(profile.display_name);
   const [color, setColor] = useState(profile.avatar_color);
+  const [icon, setIcon] = useState(profile.avatar_icon);
   const [limit, setLimit] = useState(profile.daily_limit_min);
   const [interests, setInterests] = useState(profile.interests);
   const [goal, setGoal] = useState(profile.goal ?? '');
@@ -22,7 +23,7 @@ export default function Profile() {
   async function save() {
     if (!interests.length) return showToast('Chọn ít nhất 1 chủ đề.');
     try {
-      await saveProfile({ display_name: name.trim(), avatar_color: color, daily_limit_min: limit, interests, goal: goal.trim() || null });
+      await saveProfile({ display_name: name.trim(), avatar_color: color, avatar_icon: icon, daily_limit_min: limit, interests, goal: goal.trim() || null });
       showToast('Đã lưu hồ sơ');
     } catch (e) { showToast(errorText(e)); }
   }
@@ -31,7 +32,7 @@ export default function Profile() {
     <>
       <div className="page-head">
         <div className="row">
-          <Avatar name={profile.display_name} color={profile.avatar_color} size={64} />
+          <Avatar id={profile.id} p={profile} size={64} />
           <div><h1><span className="username">{profile.display_name}</span></h1><p className="muted">{profile.goal ?? 'Chưa đặt mục tiêu'}</p></div>
         </div>
         <div className="row wrap">
@@ -79,15 +80,7 @@ export default function Profile() {
           <label className="field">Tên hiển thị
             <input className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
-          <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend style={{ marginBottom: 6 }}>Màu avatar</legend>
-            <div className="row wrap">
-              {AVATAR_COLORS.map((c) => (
-                <button type="button" key={c} onClick={() => setColor(c)} aria-label={`Màu ${c}`} aria-pressed={color === c}
-                  style={{ width: 44, height: 44, borderRadius: '50%', background: c, cursor: 'pointer', border: color === c ? '4px solid var(--ink)' : 'var(--line)' }} />
-              ))}
-            </div>
-          </fieldset>
+          <AvatarPicker name={name} color={color} icon={icon} onColor={setColor} onIcon={setIcon} />
           <label className="field">Hạn mức lướt mỗi ngày: <span className="num" style={{ fontSize: '1.3rem' }}>{limit} phút</span>
             <input type="range" min={15} max={90} step={5} value={limit} onChange={(e) => setLimit(+e.target.value)} />
           </label>

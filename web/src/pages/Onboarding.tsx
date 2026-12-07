@@ -4,8 +4,7 @@ import { useApp } from '../lib/app';
 import { errorText } from '../lib/supabase';
 import { useExtension } from '../lib/extension';
 import type { Profile } from '../lib/types';
-
-export const AVATAR_COLORS = ['#6C47FF', '#FF5FA2', '#FF8A1F', '#0EA5E9', '#16A34A', '#E11D48'];
+import AvatarPicker from '../components/AvatarPicker';
 
 const PLEDGES = [
   'Mình dùng mạng xã hội có chủ đích, không lướt vô thức.',
@@ -58,6 +57,7 @@ function InfoStep({ onNext }: { onNext: (p: Partial<Profile>) => void }) {
   const { profile, topics } = useApp();
   const [name, setName] = useState(profile.display_name);
   const [color, setColor] = useState(profile.avatar_color);
+  const [icon, setIcon] = useState(profile.avatar_icon);
   const [under16, setUnder16] = useState(false);
   const [consent, setConsent] = useState(false);
   const [limit, setLimit] = useState(45);
@@ -72,7 +72,7 @@ function InfoStep({ onNext }: { onNext: (p: Partial<Profile>) => void }) {
     e.preventDefault();
     if (interests.length === 0) return setErr('Chọn ít nhất 1 chủ đề bạn thích.');
     if (under16 && !consent) return setErr('Bạn dưới 16 tuổi cần có sự đồng ý của phụ huynh.');
-    onNext({ display_name: name.trim(), avatar_color: color, under16, parent_consent: consent,
+    onNext({ display_name: name.trim(), avatar_color: color, avatar_icon: icon, under16, parent_consent: consent,
       daily_limit_min: limit, interests, goal: goal.trim() || null });
   }
 
@@ -87,16 +87,7 @@ function InfoStep({ onNext }: { onNext: (p: Partial<Profile>) => void }) {
         <input className="input" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
 
-      <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend style={{ marginBottom: 6 }}>Màu avatar</legend>
-        <div className="row wrap">
-          {AVATAR_COLORS.map((c) => (
-            <button type="button" key={c} onClick={() => setColor(c)} aria-label={`Màu ${c}`} aria-pressed={color === c}
-              style={{ width: 44, height: 44, borderRadius: '50%', background: c, cursor: 'pointer',
-                border: color === c ? '4px solid var(--ink)' : 'var(--line)' }} />
-          ))}
-        </div>
-      </fieldset>
+      <AvatarPicker name={name} color={color} icon={icon} onColor={setColor} onIcon={setIcon} />
 
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend style={{ marginBottom: 6 }}>Độ tuổi</legend>
@@ -208,7 +199,10 @@ function PermsStep({ busy, onDone }: { busy: boolean; onDone: () => void }) {
       <Perm icon={<Puzzle size={20} />} tint="violet" title="Extension trên máy tính" status={ext ? ok('Đã kết nối') : null}
         uses="Đọc địa chỉ trang khi bạn mở TikTok, Facebook, Instagram, YouTube để tính giờ lướt và hiện màn hình nhắc trên 4 trang đó."
         never="Đọc nội dung, tin nhắn, mật khẩu hay bất kỳ trang web nào khác.">
-        {!ext && <a className="btn sm primary" href={`${import.meta.env.BASE_URL}extension`} target="_blank" rel="noreferrer">Cài extension</a>}
+        {!ext && <>
+          <a className="btn sm primary" href={`${import.meta.env.BASE_URL}extension`} target="_blank" rel="noreferrer">Cài extension</a>
+          <p className="small muted" style={{ marginTop: 10 }}>Hướng dẫn mở ở <b>tab mới</b>. Cài xong, quay lại đây bấm <b>Hoàn tất, vào app</b>. <i>Trang Extension trong app sẽ hiện "Đã cài".</i></p>
+        </>}
       </Perm>
 
       <Perm icon={<Bell size={20} />} tint="yellow" title="Thông báo"

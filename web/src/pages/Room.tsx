@@ -28,7 +28,7 @@ export default function Room() {
     const { data: r } = await supabase.from('study_rooms').select('id, name, code, session_start, session_minutes').eq('id', roomId!).maybeSingle();
     if (!r) return setMissing(true);
     setRoom(r as RoomRow);
-    const { data: mem } = await supabase.from('room_members').select('user_id, profiles(display_name, avatar_color)').eq('room_id', roomId!);
+    const { data: mem } = await supabase.from('room_members').select('user_id, profiles(display_name, avatar_color, avatar_icon, avatar_photo_at)').eq('room_id', roomId!);
     setPeople(Object.fromEntries((mem ?? []).map((m) => [m.user_id, (m as unknown as { profiles: People[string] }).profiles])));
     const { data: ss } = await supabase.from('study_sessions').select('*').eq('room_id', roomId!).is('ended_at', null);
     setActive((ss ?? []) as StudySession[]);
@@ -113,7 +113,7 @@ export default function Room() {
                 const left = s ? (new Date(s.started_at).getTime() + s.planned_min * 60_000 - now) / 1000 : 0;
                 return (
                   <li key={uid} className="row between">
-                    <span className="row"><Avatar name={p.display_name} color={p.avatar_color} size={34} /><span className="name-tag">{p.display_name}</span>{uid === me && ' (bạn)'}</span>
+                    <span className="row"><Avatar id={uid} p={p} size={34} /><span className="name-tag">{p.display_name}</span>{uid === me && ' (bạn)'}</span>
                     {s && left > 0
                       ? <span className="chip" style={{ background: 'var(--mint)' }}>Đang học · {fmtClock(left)}</span>
                       : <span className="small muted">Đang nghỉ</span>}
