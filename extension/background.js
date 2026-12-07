@@ -176,7 +176,11 @@ function notify(title, message) {
 
 // Chrome không cho chặn gỡ extension: khi bị gỡ, mở trang Pauz để báo nhóm (rào cản tâm lý, quyết định 29).
 const setUninstall = () => chrome.runtime.setUninstallURL(`${APP_URL}uninstalled`);
-chrome.runtime.onInstalled.addListener(setUninstall);
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  setUninstall();
+  // Vừa cài: mở Pauz. Người đang dở onboarding quay về bước quyền (tab mới đã có extension nên hiện "Đã kết nối").
+  if (reason === 'install') chrome.tabs.create({ url: APP_URL });
+});
 chrome.runtime.onStartup.addListener(setUninstall);
 
 // Gửi giây còn tồn và làm mới trạng thái mỗi phút kể cả khi không có tab nào gửi tick.

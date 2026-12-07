@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, Check, Handshake, Puzzle, ShieldCheck, Smartphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../lib/app';
 import { errorText } from '../lib/supabase';
 import { useExtension } from '../lib/extension';
@@ -19,7 +20,8 @@ type Step = 'info' | 'commit' | 'perms';
 export default function Onboarding() {
   const { profile, saveProfile } = useApp();
   const steps: Step[] = profile.onboarded ? ['commit', 'perms'] : ['info', 'commit', 'perms'];
-  const [step, setStep] = useState<Step>(steps[0]);
+  // đã ký cam kết nhưng chưa xong (vd. vừa đi cài extension rồi quay lại): vào thẳng bước quyền
+  const [step, setStep] = useState<Step>(!profile.onboarded && profile.committed_at ? 'perms' : steps[0]);
   const [info, setInfo] = useState<Partial<Profile>>({});
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,9 +30,24 @@ export default function Onboarding() {
   async function finish() {
     setBusy(true);
     try {
-      await saveProfile({ ...info, onboarded: true, committed_at: new Date().toISOString() });
+      await saveProfile({ ...info, onboarded: true, committed_at: profile.committed_at ?? new Date().toISOString() });
     } catch (e) {
       setErr(errorText(e));
+      setBusy(false);
+    }
+  }
+
+  // Người mới: lưu thông tin + cam kết ngay khi ký, để rời trang (đi cài extension) rồi quay lại vẫn ở bước 3.
+  // Người cũ (đã onboarded) chỉ lưu ở bước cuối, nếu không cổng vào app mở ngay và bỏ qua bước quyền.
+  async function signed() {
+    if (profile.onboarded) return setStep('perms');
+    setBusy(true);
+    try {
+      await saveProfile({ ...info, committed_at: new Date().toISOString() });
+      setStep('perms');
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
       setBusy(false);
     }
   }
@@ -45,7 +62,7 @@ export default function Onboarding() {
           </div>
         </div>
         {step === 'info' && <InfoStep onNext={(p) => { setInfo(p); setStep('commit'); }} />}
-        {step === 'commit' && <CommitStep onNext={() => setStep('perms')} />}
+        {step === 'commit' && <CommitStep onNext={signed} />}
         {step === 'perms' && <PermsStep busy={busy} onDone={finish} />}
         {err && <p className="error" role="alert">{err}</p>}
       </div>
@@ -200,8 +217,8 @@ function PermsStep({ busy, onDone }: { busy: boolean; onDone: () => void }) {
         uses="Đọc địa chỉ trang khi bạn mở TikTok, Facebook, Instagram, YouTube để tính giờ lướt và hiện màn hình nhắc trên 4 trang đó."
         never="Đọc nội dung, tin nhắn, mật khẩu hay bất kỳ trang web nào khác.">
         {!ext && <>
-          <a className="btn sm primary" href={`${import.meta.env.BASE_URL}extension`} target="_blank" rel="noreferrer">Cài extension</a>
-          <p className="small muted" style={{ marginTop: 10 }}>Hướng dẫn mở ở <b>tab mới</b>. Cài xong, quay lại đây bấm <b>Hoàn tất, vào app</b>. <i>Trang Extension trong app sẽ hiện "Đã cài".</i></p>
+          <Link className="btn sm primary" to="/extension">Cài extension</Link>
+          <p className="small muted" style={{ marginTop: 10 }}>Hướng dẫn cài mở <b>ngay tại tab này</b>. Cài xong, extension <b>tự đưa bạn quay lại bước này</b>. <i>Bạn cũng có thể cài sau trong mục Extension.</i></p>
         </>}
       </Perm>
 

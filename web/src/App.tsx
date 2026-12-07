@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { AppProvider, useApp, useSession } from './lib/app';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -18,10 +19,13 @@ const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
 function Routed() {
   const { profile } = useApp();
-  // Trang cài extension mở được giữa chừng onboarding (nút "Cài extension" ở bước quyền mở nó trong tab mới).
+  // Trang cài extension mở được giữa chừng onboarding (nút "Cài extension" ở bước quyền chuyển sang đây ngay trong tab).
   if (!profile.onboarded || !profile.committed_at) return (
     <Routes>
-      <Route path="extension" element={<main className="main"><Extension /></main>} />
+      <Route path="extension" element={<main className="main">
+        <Link to="/" className="btn ghost sm" style={{ alignSelf: 'flex-start', marginLeft: -14 }}><ArrowLeft size={16} aria-hidden="true" /> Quay lại thiết lập tài khoản</Link>
+        <Extension />
+      </main>} />
       <Route path="*" element={<Onboarding />} />
     </Routes>
   );

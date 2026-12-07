@@ -59,7 +59,7 @@ export default function Extension() {
         </div>
       </div>
 
-      <div className="grid grid-2" style={{ flex: 1, gridAutoRows: 'auto' }}>
+      <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <section className="card tint-violet stack" aria-labelledby="install-h">
           <div className="row between wrap">
             <h2 id="install-h">Cài đặt (khoảng 2 phút)</h2>
