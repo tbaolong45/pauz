@@ -87,7 +87,7 @@ export function StudyResultCard({ r, onClose }: { r: StudyResult; onClose: () =>
       <h2 style={{ fontSize: '1.8rem' }}>{r.completed ? 'Hoàn thành phiên học!' : r.stop_reason ? 'Phiên học bị dừng' : 'Đã dừng phiên học'}</h2>
       {r.stop_reason && (
         <p className="row" role="alert" style={{ background: '#FFE4E8', border: 'var(--line)', borderRadius: 14, padding: '8px 14px', fontWeight: 600 }}>
-          <ShieldAlert size={18} color="var(--red)" aria-hidden="true" /> {r.stop_reason}. Bạn vẫn nhận điểm cho số phút đã học, nhưng mất thưởng hoàn thành.
+          <ShieldAlert size={20} color="var(--red)" aria-hidden="true" style={{ flexShrink: 0 }} /> {r.stop_reason}. Bạn vẫn nhận điểm cho số phút đã học, nhưng mất thưởng hoàn thành.
         </p>
       )}
       <div className="num pop" style={{ fontSize: '3rem' }}>+<CountUp value={r.total} ms={1000} /> điểm</div>

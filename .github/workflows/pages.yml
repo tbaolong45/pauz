@@ -35,6 +35,12 @@ jobs:
           VITE_BASE: /${{ github.event.repository.name }}/
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      # Extension máy tính: nén thành dist/pauz-extension.zip (trang /extension có nút tải)
+      - run: node ../scripts/build-extension.mjs dist/pauz-extension.zip
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          PAUZ_APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       # SPA: GitHub Pages trả 404.html cho mọi đường dẫn lạ, nên 404.html = index.html
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

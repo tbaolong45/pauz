@@ -84,6 +84,8 @@ export default function Chat({ column, id, people, onStranger }: {
     }
   }
 
+  // yêu cầu xin mã đã xong (có tin unlock_done) thì thẻ không còn nút cấp mã
+  const done = new Set(msgs.filter((x) => x.meta?.type === 'unlock_done').map((x) => x.meta?.request_id));
   return (
     <div className="card chat-card">
       <div ref={listRef} className="stack" style={{ flex: 1, overflowY: 'auto', padding: 20, gap: 14 }} aria-live="polite">
@@ -93,7 +95,7 @@ export default function Chat({ column, id, people, onStranger }: {
           const name = p?.display_name ?? 'Thành viên cũ';
           const mineMsg = m.user_id === me;
           const rs = reactions.filter((r) => r.message_id === m.id);
-          if (m.kind === 'system') return <SystemCard key={m.id} m={m} mine={mineMsg} />;
+          if (m.kind === 'system') return <SystemCard key={m.id} m={m} mine={mineMsg} closed={done.has(m.meta?.request_id)} />;
           return (
             <div key={m.id} className="row msg-in" style={{ alignItems: 'flex-start', flexDirection: mineMsg ? 'row-reverse' : 'row' }}>
               <Avatar name={name} color={p?.avatar_color ?? '#5B5876'} size={34} />
@@ -132,7 +134,7 @@ export default function Chat({ column, id, people, onStranger }: {
 }
 
 /** Tin hệ thống. Có meta thì hiện thành thẻ: bỏ cuộc (kèm lý do), xin mã duyệt (bạn khác bấm cấp mã), cảnh báo. */
-function SystemCard({ m, mine }: { m: Message; mine: boolean }) {
+function SystemCard({ m, mine, closed }: { m: Message; mine: boolean; closed: boolean }) {
   const t = m.meta?.type;
   if (t === 'giveup')
     return (
@@ -141,7 +143,7 @@ function SystemCard({ m, mine }: { m: Message; mine: boolean }) {
         <p className="small" style={{ marginTop: 6 }}>Lý do: <i>“{String(m.meta?.reason ?? '')}”</i></p>
       </div>
     );
-  if (t === 'unlock_request') return <UnlockCard m={m} mine={mine} />;
+  if (t === 'unlock_request') return <UnlockCard m={m} mine={mine} closed={closed} />;
   const warn = (t === 'uninstall' && !m.meta?.approved) || t === 'study_violation';
   return (
     <div className="chip msg-in" style={{ alignSelf: 'center', background: warn ? '#FFE4E8' : 'var(--yellow-soft)', fontWeight: 600, whiteSpace: 'normal', textAlign: 'center' }}>
@@ -150,7 +152,7 @@ function SystemCard({ m, mine }: { m: Message; mine: boolean }) {
   );
 }
 
-function UnlockCard({ m, mine }: { m: Message; mine: boolean }) {
+function UnlockCard({ m, mine, closed }: { m: Message; mine: boolean; closed: boolean }) {
   const [code, setCode] = useState<{ code: string; expires_at: string } | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -166,7 +168,9 @@ function UnlockCard({ m, mine }: { m: Message; mine: boolean }) {
     <div className="sys-card msg-in stack" style={{ background: 'var(--violet-soft)', gap: 8 }}>
       <div className="row" style={{ fontWeight: 700, gap: 8 }}><KeyRound size={16} color="var(--violet)" aria-hidden="true" /> {m.body}</div>
       {reason && <p className="small">Lý do: <i>“{reason}”</i></p>}
-      {mine ? (
+      {closed && !code ? (
+        <p className="small muted">Yêu cầu này đã xong.</p>
+      ) : mine ? (
         <p className="small muted">Đang chờ một bạn trong nhóm cấp mã. Nhập mã trong extension, hoặc chờ đủ 24 giờ để tự mở.</p>
       ) : code ? (
         <div>

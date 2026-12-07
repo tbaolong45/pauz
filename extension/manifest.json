@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Pauz – lướt có chủ đích",
+  "version": "1.0.0",
+  "description": "Tính giờ lướt TikTok, Facebook, Instagram, YouTube theo bình thời gian của Pauz; nhắc, khóa và báo nhóm khi cần.",
+  "permissions": ["storage", "alarms", "notifications"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pauz",
+    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    {
+      "matches": ["*://*.tiktok.com/*", "*://*.facebook.com/*", "*://*.instagram.com/*", "*://*.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://tbaolong45.github.io/pauz/*", "http://127.0.0.1:5173/*", "http://localhost:5173/*"],
+      "js": ["app-bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
