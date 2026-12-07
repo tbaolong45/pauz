@@ -8,6 +8,8 @@ export type Profile = {
   under16: boolean;
   parent_consent: boolean;
   onboarded: boolean;
+  committed_at: string | null;
+  tour_done: boolean;
 };
 
 export type Today = {
@@ -55,4 +57,5 @@ export type Message = {
   kind: 'text' | 'system';
   body: string;
   created_at: string;
+  meta: { type: string; [k: string]: unknown } | null;
 };

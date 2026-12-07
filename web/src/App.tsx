@@ -16,7 +16,7 @@ const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
 function Routed() {
   const { profile } = useApp();
-  if (!profile.onboarded) return <Onboarding />;
+  if (!profile.onboarded || !profile.committed_at) return <Onboarding />;
   return (
     <Routes>
       <Route element={<Layout />}>

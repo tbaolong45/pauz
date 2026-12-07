@@ -267,3 +267,15 @@ input[type="range"] { accent-color: var(--violet); width: 100%; min-height: 32px
 .name-tag { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
 .greet { font-weight: 600; color: var(--muted); }
 .input[aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15); }
+
+/* ===== Feedback 07/12: cam kết, hướng dẫn, thẻ hệ thống, ảnh streak ===== */
+.btn.hold { position: relative; overflow: hidden; touch-action: none; user-select: none; }
+.btn.hold > i { position: absolute; inset: 0 auto 0 0; background: rgba(255, 255, 255, 0.35); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(30, 27, 58, 0.55); display: grid; place-items: center; padding: 20px; }
+.modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; }
+.dots { display: flex; gap: 8px; justify-content: center; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.dots i.on { background: var(--violet); }
+.sys-card { align-self: center; width: min(460px, 100%); padding: 12px 16px; border: var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); }
+.otp { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: 6px; }
+button.nav-link { width: 100%; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
