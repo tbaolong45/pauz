@@ -54,15 +54,17 @@ async function show(prefetched) {
 
 function loginView(appUrl, err = '', email = '') {
   app.innerHTML = `<form class="card stack" id="f">
-    <div><h1>Đăng nhập</h1><p class="muted small">Dùng tài khoản Pauz của bạn. Đăng nhập xong, extension bắt đầu tính giờ lướt và bật chế độ chặn.</p></div>
+    <div><h1>Đăng nhập</h1><p class="muted small">Đăng nhập trên trang Pauz là extension <b>tự dùng chung tài khoản đó</b>. Đăng nhập xong, extension bắt đầu tính giờ lướt và bật chế độ chặn.</p></div>
+    ${appUrl ? '<button type="button" class="primary" id="open-app">Mở Pauz để đăng nhập</button><p class="small muted center">hoặc đăng nhập bằng mật khẩu</p>' : ''}
     <label class="field">Email<input id="email" type="email" autocomplete="email" required value="${esc(email)}"></label>
     <label class="field">Mật khẩu<input id="pw" type="password" autocomplete="current-password" required></label>
     ${noteHtml(err)}
-    <button class="primary" type="submit">Đăng nhập</button>
+    <button type="submit">Đăng nhập</button>
     ${appUrl ? '<p class="small muted center">Chưa có tài khoản? <button type="button" class="ghost" id="signup">Đăng ký trên Pauz</button></p>' : ''}
   </form>`;
   (email ? $('#pw') : $('#email')).focus();
   $('#signup') && ($('#signup').onclick = () => chrome.tabs.create({ url: appUrl }));
+  $('#open-app') && ($('#open-app').onclick = () => chrome.tabs.create({ url: appUrl }));
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     e.submitter.disabled = true;

@@ -14,8 +14,8 @@ async function load() {
 const save = () => chrome.storage.local.set({ auth: mem.auth, state: mem.state, stateAt: mem.stateAt, pending: mem.pending });
 
 // ===== Supabase REST =====
-async function authCall(grant, body) {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
+async function authCall(path, body) {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
     method: 'POST', headers: { apikey: ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
@@ -23,11 +23,22 @@ async function authCall(grant, body) {
   return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + j.expires_in * 1000, email: j.user?.email };
 }
 
+// user id lấy từ access token (JWT) để so với tài khoản đang đăng nhập web
+const uid = () => { try { return JSON.parse(atob(mem.auth.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch { return null; } };
+
+async function start(auth) {
+  mem.auth = auth;
+  mem.pending = 0;
+  await rpc('enable_protection');  // đăng nhập lại = bật lại chặn
+  await refreshState();
+  return handlers.status();
+}
+
 let refreshing = null;
 async function token() {
   if (!mem.auth) return null;
   if (Date.now() < mem.auth.expires_at - 60_000) return mem.auth.access_token;
-  refreshing ||= authCall('refresh_token', { refresh_token: mem.auth.refresh_token })
+  refreshing ||= authCall('token?grant_type=refresh_token', { refresh_token: mem.auth.refresh_token })
     .then((a) => { mem.auth = { ...a, email: a.email || mem.auth.email }; })
     .catch((e) => { if (!/fetch|network/i.test(e.message)) mem.auth = null; })  // token hỏng: đăng xuất; mất mạng: thử lại sau
     .finally(() => { refreshing = null; save(); });
@@ -139,12 +150,18 @@ const handlers = {
     if (mem.auth) await refreshState().catch(() => {});
     return { email: mem.auth?.email ?? null, state: mem.state, appUrl: APP_URL };
   },
-  async login({ email, password }) {
-    mem.auth = await authCall('password', { email, password });
-    mem.pending = 0;
-    await rpc('enable_protection');  // đăng nhập lại = bật lại chặn
-    await refreshState();
-    return handlers.status();
+  login: async ({ email, password }) => start(await authCall('token?grant_type=password', { email, password })),
+  // ===== đồng bộ với tài khoản đang đăng nhập trên web (app-bridge.js) =====
+  whoami: () => ({ uid: uid() }),
+  async adopt({ token_hash }) {
+    if (mem.auth) {
+      // Đổi tài khoản khi đang chặn = lách chặn (giống đăng xuất, quyết định 66)
+      await refreshState().catch(() => {});
+      if (mem.state?.protection) throw new Error('other_account_protected');
+      await flush();
+    }
+    // token_hash dùng một lần do edge function ext-session cấp: phiên mới, riêng của extension
+    return start(await authCall('verify', { type: 'magiclink', token_hash }));
   },
   async logout() {
     if (mem.state?.protection) throw new Error('Đang bật chặn: cần mã duyệt từ nhóm (hoặc chờ 24 giờ) trước khi đăng xuất.');

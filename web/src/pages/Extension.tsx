@@ -28,6 +28,7 @@ const DOES: [string, ReactNode][] = [
 export default function Extension() {
   const { session } = useApp();
   const ext = useExtension();
+  const sync = useExtension('pauzExtSync');
   const [protection, setProtection] = useState<boolean | null>(null);
   const [toast, showToast] = useToast();
 
@@ -51,13 +52,19 @@ export default function Extension() {
         </div>
         <div className="row wrap">
           {ext
-            ? <span className="chip" style={{ background: 'var(--mint)' }}><CheckCircle2 size={14} aria-hidden="true" /> Đã cài trên trình duyệt này (v{ext})</span>
+            ? <span className="chip" style={{ background: 'var(--mint)' }}><CheckCircle2 size={14} aria-hidden="true" /> Đã cài trên trình duyệt này (v{ext}){sync === 'ok' && ' · đã đăng nhập tài khoản này'}</span>
             : <span className="chip">Chưa phát hiện extension trên trình duyệt này</span>}
           {protection !== null && (protection
             ? <span className="chip" style={{ background: 'var(--sky-soft)' }}><ShieldCheck size={14} aria-hidden="true" /> Chế độ chặn: đang bật</span>
             : <span className="chip" style={{ background: '#FFE4E8' }}><ShieldOff size={14} aria-hidden="true" /> Chế độ chặn: đang tắt</span>)}
         </div>
       </div>
+      {sync === 'blocked' && (
+        <p className="card small" role="alert" style={{ background: '#FFF4D6' }}>
+          <b>Extension đang đăng nhập một tài khoản Pauz khác và đang bật chặn</b>, nên chưa chuyển sang tài khoản này được.
+          Tắt chặn ở tài khoản kia (mã duyệt từ nhóm hoặc chờ 24 giờ), đăng xuất trong extension, rồi tải lại trang này.
+        </p>
+      )}
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <section className="card tint-violet stack" aria-labelledby="install-h">

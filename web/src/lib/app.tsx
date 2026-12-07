@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { rpc, supabase } from './supabase';
+import { syncExtension } from './extension';
 import type { Profile, Summary, Topic } from './types';
 
 type AppCtx = {
@@ -51,6 +52,8 @@ export function AppProvider({ session, children, fallback }: { session: Session;
     supabase.from('topics').select('*').order('sort').then(({ data }) => setTopics((data ?? []) as Topic[]));
     refresh();
   }, [session.user.id, refresh]);
+
+  useEffect(() => syncExtension(session.user.id), [session.user.id]);
 
   const saveProfile = useCallback(async (patch: Partial<Profile>) => {
     const { data, error } = await supabase.from('profiles').update(patch).eq('id', session.user.id).select().single();

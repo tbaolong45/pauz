@@ -30,6 +30,7 @@ cd web
 cp .env.example .env.local    # điền VITE_SUPABASE_ANON_KEY từ `npx supabase status`
 npm install
 npm run dev                   # http://127.0.0.1:5173
+npx supabase functions serve  # (thư mục gốc) edge function ext-session: extension tự đăng nhập theo web
 ```
 
 - Đăng ký bằng email chạy ngay ở local (không cần xác nhận email).
