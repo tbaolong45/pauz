@@ -19,7 +19,7 @@ async function authCall(path, body) {
     method: 'POST', headers: { apikey: ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || `HTTP ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(j.error_description || j.msg || j.message || `HTTP ${r.status}`), { status: r.status });
   return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + j.expires_in * 1000, email: j.user?.email };
 }
 
@@ -27,10 +27,11 @@ async function authCall(path, body) {
 const uid = () => { try { return JSON.parse(atob(mem.auth.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch { return null; } };
 
 async function start(auth) {
-  mem.auth = auth;
-  mem.pending = 0;
-  await rpc('enable_protection');  // đăng nhập lại = bật lại chặn
-  await refreshState();
+  Object.assign(mem, { auth, state: null, stateAt: 0, pending: 0 });
+  try {
+    await rpc('enable_protection');  // đăng nhập lại = bật lại chặn
+    await refreshState();
+  } finally { await save(); }
   return handlers.status();
 }
 
@@ -40,7 +41,8 @@ async function token() {
   if (Date.now() < mem.auth.expires_at - 60_000) return mem.auth.access_token;
   refreshing ||= authCall('token?grant_type=refresh_token', { refresh_token: mem.auth.refresh_token })
     .then((a) => { mem.auth = { ...a, email: a.email || mem.auth.email }; })
-    .catch((e) => { if (!/fetch|network/i.test(e.message)) mem.auth = null; })  // token hỏng: đăng xuất; mất mạng: thử lại sau
+    // Chỉ khi refresh token hỏng/bị thu hồi (400/401) mới đăng xuất. 429, 5xx, mất mạng: giữ phiên (và giữ chặn), thử lại sau.
+    .catch((e) => { if (e.status === 400 || e.status === 401) mem.auth = null; })
     .finally(() => { refreshing = null; save(); });
   await refreshing;
   return mem.auth?.access_token ?? null;

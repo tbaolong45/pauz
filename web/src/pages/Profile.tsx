@@ -37,7 +37,7 @@ export default function Profile() {
         </div>
         <div className="row wrap">
           <Link className="btn ghost sm" to="/faq"><CircleHelp size={16} aria-hidden="true" /> Câu hỏi thường gặp</Link>
-          <button className="btn ghost sm" onClick={() => supabase.auth.signOut()}><LogOut size={16} aria-hidden="true" /> Đăng xuất</button>
+          <button className="btn ghost sm" onClick={() => supabase.auth.signOut({ scope: 'local' })}><LogOut size={16} aria-hidden="true" /> Đăng xuất</button>
         </div>
       </div>
 

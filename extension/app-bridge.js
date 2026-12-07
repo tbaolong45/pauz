@@ -10,6 +10,7 @@ window.addEventListener('message', async (e) => {
   if (e.data?.pauz === 'ext-ask') reply(await send({ type: 'whoami' }));
   if (e.data?.pauz === 'ext-adopt') {
     const r = await send({ type: 'adopt', token_hash: e.data.token_hash });
-    reply(r.error ? { error: r.error } : await send({ type: 'whoami' }));
+    // kèm uid hiện tại kể cả khi lỗi: tab khác có thể vừa đồng bộ xong đúng tài khoản này
+    reply({ ...(r.error ? { error: r.error } : {}), ...(await send({ type: 'whoami' })) });
   }
 });

@@ -12,11 +12,16 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
-  const { data: { user } } = await admin.auth.getUser(jwt);
-  if (!user?.email) return json({ error: 'unauthorized' }, 401);
-  const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-  if (error) return json({ error: error.message }, 500);
-  return json({ token_hash: data.properties.hashed_token });
+  try {
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+    const { data: { user } } = await admin.auth.getUser(jwt);
+    if (!user?.email) return json({ error: 'unauthorized' }, 401);
+    const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
+    if (error) { console.error('generateLink', error.message); return json({ error: 'link_failed' }, 500); }
+    return json({ token_hash: data.properties.hashed_token });
+  } catch (e) {
+    console.error('ext-session', e);
+    return json({ error: 'server_error' }, 500);  // vẫn kèm CORS để web đọc được lỗi
+  }
 });

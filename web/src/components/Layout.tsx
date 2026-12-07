@@ -38,7 +38,7 @@ export default function Layout() {
           <button className="nav-link" onClick={() => setTour(true)}>
             <CircleHelp size={22} aria-hidden="true" /><span>Hướng dẫn</span>
           </button>
-          <button className="nav-link" onClick={() => supabase.auth.signOut()}>
+          <button className="nav-link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
             <LogOut size={22} aria-hidden="true" /><span>Đăng xuất</span>
           </button>
         </div>

@@ -26,18 +26,28 @@ export function useExtension(key: Key = 'pauzExt'): string | null {
  */
 export function syncExtension(uid: string): () => void {
   const set = (v: string) => { document.documentElement.dataset.pauzExtSync = v; };
-  let adopting = false;
+  const ask = () => window.postMessage({ pauz: 'ext-ask' }, location.origin);  // không có extension thì không ai trả lời
+  delete document.documentElement.dataset.pauzExtSync;
+  let tries = 0, busy = false, timer = 0;
   const onMsg = async (e: MessageEvent) => {
     if (e.source !== window || e.data?.pauz !== 'ext-reply') return;
-    if (e.data.uid === uid) return set('ok');
-    if (e.data.error) return set(e.data.error === 'other_account_protected' ? 'blocked' : 'error');
-    if (adopting) return;  // chỉ thử một lần mỗi lần mở trang
-    adopting = true;
+    if (e.data.uid === uid) { busy = false; return set('ok'); }
+    if (e.data.error === 'other_account_protected') { busy = false; return set('blocked'); }
+    if (e.data.error) {
+      // Mỗi lần gọi ext-session vô hiệu token trước (vd. tab khác cũng đang đồng bộ): chờ ngẫu nhiên rồi hỏi lại,
+      // có thể tab kia đã đồng bộ xong đúng tài khoản này.
+      busy = false;
+      if (tries < 3) timer = window.setTimeout(ask, 300 + Math.random() * 900); else set('error');
+      return;
+    }
+    if (busy) return;  // trả lời của một câu hỏi trùng trong lúc đang đồng bộ
+    if (tries >= 3) return set('error');
+    busy = true; tries++;
     const { data, error } = await supabase.functions.invoke<{ token_hash: string }>('ext-session');
-    if (error || !data?.token_hash) return set('error');
+    if (error || !data?.token_hash) { busy = false; return set('error'); }
     window.postMessage({ pauz: 'ext-adopt', token_hash: data.token_hash }, location.origin);
   };
   window.addEventListener('message', onMsg);
-  window.postMessage({ pauz: 'ext-ask' }, location.origin);  // không có extension thì không ai trả lời
-  return () => window.removeEventListener('message', onMsg);
+  ask();
+  return () => { window.removeEventListener('message', onMsg); window.clearTimeout(timer); };
 }
