@@ -1,6 +1,7 @@
 # Pauz – chống doom-scrolling
 
-Web app v1: Mini training, bình thời gian & đổi điểm, Lock-in học (một mình / phòng nhóm), nhóm bạn (chat + xếp hạng tuần + streak nhóm), hồ sơ & thống kê, FAQ.
+Web app v1: Mini training, bình thời gian & đổi điểm, Lock-in học (một mình / phòng nhóm), nhóm bạn (chat + xếp hạng tuần + streak nhóm), hồ sơ & thống kê, FAQ, cam kết lần đầu + hướng dẫn, lưu ảnh streak.
+Extension máy tính (Chrome/Edge/Cốc Cốc/Brave): tính giờ lướt 4 MXH theo bình, khóa khi cạn, nhắc khi hết hạn mức, bỏ cuộc, dừng Lock-in khi mở MXH, mã duyệt 6 số để tắt chặn / gỡ.
 Quyết định nghiệp vụ: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 **Dùng thử:** https://tbaolong45.github.io/pauz/ (đăng ký bằng email, không cần xác nhận). Video demo: [docs/demo/demo-v1.mp4](docs/demo/demo-v1.mp4).
@@ -14,6 +15,7 @@ Quyết định nghiệp vụ: [docs/DECISIONS.md](docs/DECISIONS.md).
 | `supabase/seed/questions.json` | Bộ câu hỏi để nhóm duyệt (trường `review` khác null = cần duyệt). |
 | `supabase/seed.sql` | Sinh từ JSON bằng `node scripts/build-seed.mjs`, đừng sửa tay. |
 | `supabase/tests/` | Test pgTAP cho luật điểm và chống gian lận. |
+| `extension/` | Extension Chrome MV3, JS thuần không build. `config.js` sinh bằng `node scripts/build-extension.mjs` (đọc `web/.env.local` hoặc biến môi trường). |
 
 Toán và "Tay nhanh hơn não" (Stroop / Flanker / Go-No-go) do server sinh tự động, cấp 1–4.
 
@@ -33,10 +35,19 @@ npm run dev                   # http://127.0.0.1:5173
 - Đăng ký bằng email chạy ngay ở local (không cần xác nhận email).
 - Đăng nhập Google: cần bật provider Google trong Supabase (Dashboard > Authentication > Providers) với Client ID / Secret của nhóm.
 
+## Extension (local)
+
+```sh
+node scripts/build-extension.mjs   # tạo extension/config.js trỏ vào Supabase local + http://127.0.0.1:5173/
+```
+
+Mở `chrome://extensions`, bật Developer mode, "Load unpacked" chọn thư mục `extension/`, rồi đăng nhập trong popup. Bản cloud: trang `/extension` của web app có nút tải zip (workflow Pages build sẵn `pauz-extension.zip`).
+
 ## Kiểm tra
 
 ```sh
-npx supabase test db          # 29 test pgTAP: điểm câu, combo, giá đổi, điểm học, RLS, phòng học x1.1
+npx supabase test db          # 62 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt
+node extension/sites.test.js  # blacklist (vùng nào bị tính / tự do)
 cd web && npm run build && npm run lint
 ```
 
@@ -60,7 +71,8 @@ Build tay cho host khác: `VITE_BASE=/ npm run build` trong `web/`, host `web/di
 
 ## Chưa có trong v1
 
-- Chặn MXH, trừ phút trong bình, màn hình khóa, bỏ cuộc (10 phút, 3 lần/ngày), mục tiêu mỗi lần lướt: thuộc **extension** và **Android** (giai đoạn 2–3). Server đã có sẵn cột `scroll_seconds` và `giveups`.
-- Ghép Buddy ẩn danh, thử thách nhóm hằng tuần + Weekly Wrap, Share Card / khung viền, OTP chống gỡ app, push (FCM).
+- **Android** (chặn trong app, màn khóa đè, chống gỡ app). Extension máy tính đã có; Firefox/Safari chưa hỗ trợ.
+- Mục tiêu mỗi lần lướt, ghép Buddy ẩn danh, thử thách nhóm hằng tuần + Weekly Wrap, khung viền, push (FCM).
+- Bộ câu hỏi tự sinh theo cấp (feedback A3): tạm không làm, dùng bộ câu hỏi có sẵn.
 - Nhập mức dùng nền (baseline) cho người chỉ dùng web.
 - Nhóm 3 (Đọc hiểu): chờ nhóm gửi đoạn văn.

@@ -3,6 +3,7 @@
 Trạng thái: **đề xuất, chờ duyệt**. Mỗi dòng gồm **câu hỏi** (điểm chưa rõ trong tài liệu) và **quyết định tạm thời**. Muốn đổi mục nào, chỉ cần báo số thứ tự kèm lựa chọn mới.
 
 Tiến độ (06/12/2026): **web app v1 đã làm xong** theo các quyết định dưới đây. Cách chạy và danh sách phần chưa làm: [README](../README.md).
+Cập nhật (07/12/2026): làm theo feedback người dùng (cam kết + xin quyền lần đầu, hướng dẫn, lưu ảnh streak, **extension máy tính**). Mục đổi so với bản đầu: 31, 51 và phần **O** cuối file.
 
 Nguồn: doc chính (tab FINAL, Nội dung dự án, Phần 4), doc "Phần 3 – Cơ chế tính điểm", doc "Phân loại bộ câu hỏi".
 **Quy tắc ưu tiên:** khi các tài liệu mâu thuẫn, **tab FINAL thắng**. Chỗ nào FINAL không nói thì dùng Phần 3.
@@ -70,7 +71,7 @@ Thiết kế UI: https://claude.ai/artifact/AGbwLQctBAXtpk4vQJsvU1
 |---|---|---|
 | 29 | Android không chặn gỡ app tuyệt đối được (safe mode, ADB). Có chấp nhận đây chỉ là rào cản tâm lý không? | Chấp nhận là **rào cản tâm lý**. |
 | 30 | Một thành viên cấp OTP là đủ? Nếu đang dùng một mình hoặc bạn bè không phản hồi thì có lối thoát không? | **Một thành viên bất kỳ** cấp OTP 6 số là đủ. **Lối thoát:** chờ 24 giờ thì app tự mở khóa và báo cho cả nhóm. Đang dùng một mình thì chỉ cần chờ 24 giờ. |
-| 31 | OTP có hiệu lực bao lâu? Có cho tạm tắt chế độ bảo vệ (ví dụ mùa thi) không? | OTP hiệu lực 10 phút. **Không làm** tính năng tạm tắt bảo vệ trong MVP. |
+| 31 | OTP có hiệu lực bao lâu? Có cho tạm tắt chế độ bảo vệ (ví dụ mùa thi) không? | OTP hiệu lực 10 phút, nhập sai tối đa 5 lần. **Đổi 07/12:** feedback yêu cầu mã 6 số cho cả *gỡ* lẫn *tắt chặn*, nên extension có thêm "Tắt chặn tạm thời" (cùng luồng mã duyệt / chờ 24 giờ). Bật lại chặn thì tự do, không cần mã; đăng nhập lại extension cũng bật lại chặn. |
 
 ## G. Nhóm & Buddy
 
@@ -111,7 +112,7 @@ Thiết kế UI: https://claude.ai/artifact/AGbwLQctBAXtpk4vQJsvU1
 | # | Câu hỏi | Quyết định |
 |---|---|---|
 | 50 | Khi đang học trên điện thoại thì khóa cả máy hay chỉ khóa MXH? Rời phiên xử lý thế nào? | Chỉ khóa 4 nền tảng MXH (app khác dùng bình thường), hiện đồng hồ toàn màn hình. Mở app bị chặn là **phiên bị hủy**, tính điểm theo quy tắc dừng sớm. |
-| 51 | Trên PC, mở tab bị chặn giữa phiên thì hủy phiên, trừ phút hay cảnh báo? | Lần đầu cảnh báo, lần thứ hai **kết thúc phiên**. |
+| 51 | Trên PC, mở tab bị chặn giữa phiên thì hủy phiên, trừ phút hay cảnh báo? | **Đổi 07/12 theo feedback:** mở trang trong blacklist là **cảnh báo ngay**, ở lại quá **5 giây** thì kết thúc phiên (tính điểm như dừng sớm, lưu lý do, báo vào phòng học nếu học nhóm). Chuyển sang tab khác thì đồng hồ 5 giây tạm dừng. |
 | 52 | Hệ số ×1.1 học nhóm cần điều kiện gì? Phòng tối đa bao nhiêu người? Có chat/voice/video không? | Cùng phòng, thời gian phiên trùng ≥ 80%, đều hoàn thành. Phòng tối đa 10 người, chỉ chat chữ. |
 | 53 | Mốc 5 tiếng/ngày chỉ là khuyến nghị hay quá mốc thì ngừng tính điểm? | Chỉ tính điểm học trong **5 giờ đầu mỗi ngày**; quá mốc vẫn học được nhưng không cộng điểm. |
 
@@ -165,6 +166,20 @@ Thiết kế UI: https://claude.ai/artifact/AGbwLQctBAXtpk4vQJsvU1
 | **Ưu** | Giao diện chỉ viết **một lần**, nhanh nhất. Web app, extension và app nhìn giống hệt nhau. Logic tính điểm dùng chung. | App Android mượt nhất, toàn quyền dùng API hệ thống. Dễ đưa lên Google Play về sau. | Một codebase cho Android + web, hiệu năng app tốt. | UI Android là native thật, chia sẻ được logic TS với web. |
 | **Nhược** | UI chạy trong WebView, kém mượt hơn native một chút. Màn hình khóa đè lên app khác vẫn phải viết bằng Kotlin. | **Viết giao diện hai lần** (React + Compose), tốn gấp đôi công cho phần UI, dễ lệch nhau. | Flutter web tải nặng, chậm. Extension không dùng được Flutter nên phải viết riêng. Vẫn cần Kotlin cho phần chặn. | react-native-web hạn chế, web thực tế phải viết riêng. Module chặn cần custom dev build. Extension viết riêng. |
 | **Hợp khi** | Một người làm, cần ra MVP nhanh, ưu tiên web | Có người chuyên Android, ưu tiên trải nghiệm trên điện thoại | Đội đã quen Flutter, ít cần web | Đội đã quen React Native, ưu tiên mobile |
+
+## O. Theo feedback người dùng (07/12/2026)
+
+| # | Câu hỏi | Quyết định |
+|---|---|---|
+| 60 | Cam kết lúc đăng nhập lần đầu làm thế nào cho có sức nặng? | 4 lời hứa phải tích đủ, rồi **giữ nút 1,5 giây** để ký. Lưu `profiles.committed_at`; tài khoản cũ chưa ký sẽ được hỏi một lần. |
+| 61 | Xin quyền hạn chế ra sao? | Màn "Quyền Pauz cần" liệt kê từng quyền với *Dùng để* / *Không bao giờ*: extension (chỉ đọc địa chỉ 4 trang), thông báo (tùy chọn), Android (bản sau). Không quyền nào bắt buộc để dùng web. |
+| 62 | Hướng dẫn cho người mới? | Tour 6 thẻ hiện một lần sau khi ký cam kết (`profiles.tour_done`), mở lại được bằng nút "Hướng dẫn" ở thanh bên. |
+| 63 | Lưu streak về thư viện ảnh thế nào trên web? | Vẽ thẻ PNG 1080×1350 bằng canvas. Máy hỗ trợ Web Share có file (điện thoại) thì nút "Chia sẻ / Lưu vào Ảnh"; còn lại tải file PNG. |
+| 64 | Bộ câu hỏi tự sinh theo cấp (feedback A3)? | **Không làm** theo yêu cầu của chủ dự án: giữ bộ câu hỏi hiện có. |
+| 65 | Popup extension viết bằng gì? | **JS thuần, không build** (không dùng lại React như phương án N) để extension nhẹ, nạp unpacked được ngay và dễ kiểm tra. Mọi luật vẫn nằm ở server (RPC `tick_scroll`, `give_up`, `stop_study_violation`, `request_unlock`, `issue_unlock_code`, `redeem_unlock`, `report_uninstall`). |
+| 66 | Extension đăng nhập thế nào? | Phiên riêng (email + mật khẩu trong popup), không dùng chung token với web để tránh xung đột refresh token. Đang bật chặn thì **không cho đăng xuất** (đăng xuất = lách chặn). |
+| 67 | Chrome không cho chặn gỡ / tắt extension. Xử lý sao? | Giống quyết định 29: **rào cản tâm lý**. Gỡ extension sẽ mở trang Pauz báo cho nhóm, ghi rõ đã được duyệt hay chưa. Tắt extension trong chrome://extensions thì không phát hiện được. |
+| 68 | Bình cạn hoặc hết hạn mức trên máy tính hiển thị gì? | Bình cạn giữa lúc xem: banner 10 giây rồi khóa (quyết định 20); vào trang khi đã cạn: khóa ngay. Màn khóa: Mini training / Lock-in / Đổi điểm / Bỏ cuộc. Hết hạn mức ngày: nhắc Việc hôm nay + so sánh với nhóm + Bỏ cuộc. |
 
 ## Việc cần nhóm xác nhận trước khi code
 
