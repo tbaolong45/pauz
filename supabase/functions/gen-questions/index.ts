@@ -1,7 +1,7 @@
 // Sinh câu hỏi bằng DeepSeek (quyết định 70). Chạy nền theo lịch (.github/workflows/gen-questions.yml), không bao giờ khi người chơi chờ.
 // Mỗi lô: chọn cặp (chủ đề, cấp) thiếu câu nhất -> sinh 8 câu (JSON mode) -> giám khảo tìm web tự giải lại, chỉ giữ câu khớp
 // -> ai_add_questions (lọc trùng). Chủ đề Toán lớp 5–12: runMathBatch. Mỗi lần gọi API ghi chi phí vào ai_usage; chạm trần 5 USD/tháng thì dừng.
-// Gọi: POST với header x-gen-secret = secret GEN_SECRET, body {"batches": 1–10}.
+// Gọi: POST với header x-gen-secret = secret GEN_SECRET, body {"batches": 1–10, "topic"?: slug chỉ sinh cho chủ đề đó}.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
   applyMathVerdicts, applyVerdicts, cleanMathQuestions, cleanQuestions, costUsd, escapeTex, GEN_SYSTEM, genUser, MATH_GEN_SYSTEM, MATH_TOPIC, MODEL,
@@ -95,13 +95,14 @@ Deno.serve(async (req) => {
   }
   const body = await req.json().catch(() => ({}));
   const want = Math.min(10, Math.max(1, Number.isInteger(body?.batches) ? body.batches : 3));
+  const topic = typeof body?.topic === 'string' && body.topic ? body.topic : null;
   const started = Date.now();
   const batches: unknown[] = [];
   let stop = 'done';
   try {
     for (let k = 0; k < want; k++) {
       if (Date.now() - started > START_BUDGET_MS) { stop = 'time'; break; }
-      const { data: b, error } = await db.rpc('ai_next_batch', { p_target: TARGET, p_cap_usd: CAP_USD });
+      const { data: b, error } = await db.rpc('ai_next_batch', { p_target: TARGET, p_cap_usd: CAP_USD, p_topic: topic });
       if (error) throw new Error(`next_batch_failed: ${error.message}`);
       if (!b) { stop = 'full'; break; }
       if (b.budget_exceeded) { stop = 'budget'; break; }

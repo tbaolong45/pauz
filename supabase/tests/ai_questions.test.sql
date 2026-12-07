@@ -2,7 +2,7 @@
 -- Câu hỏi AI (quyết định 70): thời gian theo câu, giải thích khi sai, chủ đề rỗng bị ẩn, hàm sinh đề chỉ service_role gọi.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(32);
 
 -- ===== Thời gian theo câu =====
 select is(private.time_limit_s('Thủ đô của Việt Nam là thành phố nào?', '["Đà Nẵng","Hà Nội","Huế","Hải Phòng"]', 1), 15,
@@ -91,6 +91,8 @@ select is((select (j->>'count')::int from (select public.ai_next_batch(60, 5) j)
 select ok((select jsonb_typeof(j->'recent') = 'array' and jsonb_typeof(j->'examples') = 'array' from (select public.ai_next_batch(60, 5) j) x),
   'kèm danh sách câu gần đây và câu mẫu');
 select is(public.ai_next_batch(0, 5), null, 'đủ chỉ tiêu: trả null');
+select is((select j->>'topic' from (select public.ai_next_batch(60, 5, 'toan-5-12') j) x), 'toan-5-12', 'có topic: chỉ chọn trong chủ đề đó');
+select is(public.ai_next_batch(60, 5, 'khong-co'), null, 'topic không phải kho câu: trả null');
 select public.ai_log_usage('deepseek-flash', 100, 200, 300, 5.0, 'test');
 select ok((public.ai_next_batch(60, 5)->>'budget_exceeded')::boolean, 'chạm trần 5 USD/tháng: dừng sinh đề');
 

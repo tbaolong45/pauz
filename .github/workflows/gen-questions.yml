@@ -10,6 +10,9 @@ on:
       calls:
         description: Số lần gọi (mỗi lần 3 lô)
         default: '4'
+      topic:
+        description: Chỉ sinh cho chủ đề này (slug, ví dụ toan-5-12); để trống = chủ đề thiếu câu nhất
+        default: ''
 
 concurrency:
   group: gen-questions
@@ -24,11 +27,12 @@ jobs:
           ANON: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           GEN_SECRET: ${{ secrets.GEN_SECRET }}
           CALLS: ${{ inputs.calls || '4' }}
+          TOPIC: ${{ inputs.topic }}
         run: |
           for i in $(seq 1 "$CALLS"); do
             r=$(curl -sS --fail-with-body -X POST "$URL/functions/v1/gen-questions" --max-time 170 \
               -H "Authorization: Bearer $ANON" -H "x-gen-secret: $GEN_SECRET" -H 'Content-Type: application/json' \
-              -d '{"batches":3}') || { echo "$r"; exit 1; }  # lỗi HTTP (401, 500, gateway) làm job đỏ
+              -d "{\"batches\":3,\"topic\":\"$TOPIC\"}") || { echo "$r"; exit 1; }  # lỗi HTTP (401, 500, gateway) làm job đỏ
             echo "$r"
             echo "$r" | grep -q '"stop":"done"' || break
           done
