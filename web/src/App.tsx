@@ -20,13 +20,15 @@ const Loading = () => <div className="center-screen muted">Đang tải…</div>;
 
 function Routed() {
   const { profile } = useApp();
-  // Trang cài extension mở được giữa chừng onboarding (nút "Cài extension" ở bước quyền chuyển sang đây ngay trong tab).
+  // Giữa chừng onboarding vẫn mở được: trang cài extension (nút "Cài extension" chuyển sang ngay trong tab), FAQ và chính sách quyền riêng tư (link công khai trên Chrome Web Store).
   if (!profile.onboarded || !profile.committed_at) return (
     <Routes>
       <Route path="extension" element={<main className="main">
         <Link to="/" className="btn ghost sm" style={{ alignSelf: 'flex-start', marginLeft: -14 }}><ArrowLeft size={16} aria-hidden="true" /> Quay lại thiết lập tài khoản</Link>
         <Extension />
       </main>} />
+      <Route path="faq" element={<main className="main"><Faq /></main>} />
+      <Route path="privacy" element={<main className="main"><Privacy /></main>} />
       <Route path="*" element={<Onboarding />} />
     </Routes>
   );
