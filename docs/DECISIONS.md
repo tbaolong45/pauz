@@ -71,7 +71,7 @@ Thiết kế UI: https://claude.ai/artifact/AGbwLQctBAXtpk4vQJsvU1
 |---|---|---|
 | 29 | Android không chặn gỡ app tuyệt đối được (safe mode, ADB). Có chấp nhận đây chỉ là rào cản tâm lý không? | Chấp nhận là **rào cản tâm lý**. |
 | 30 | Một thành viên cấp OTP là đủ? Nếu đang dùng một mình hoặc bạn bè không phản hồi thì có lối thoát không? | **Một thành viên bất kỳ** cấp OTP 6 số là đủ. **Lối thoát:** chờ 24 giờ thì app tự mở khóa và báo cho cả nhóm. Đang dùng một mình thì chỉ cần chờ 24 giờ. |
-| 31 | OTP có hiệu lực bao lâu? Có cho tạm tắt chế độ bảo vệ (ví dụ mùa thi) không? | OTP hiệu lực 10 phút, nhập sai tối đa 5 lần. **Đổi 07/12:** feedback yêu cầu mã 6 số cho cả *gỡ* lẫn *tắt chặn*, nên extension có thêm "Tắt chặn tạm thời" (cùng luồng mã duyệt / chờ 24 giờ). Bật lại chặn thì tự do, không cần mã; đăng nhập lại extension cũng bật lại chặn. |
+| 31 | OTP có hiệu lực bao lâu? Có cho tạm tắt chế độ bảo vệ (ví dụ mùa thi) không? | OTP hiệu lực 10 phút, nhập sai tối đa 5 lần. **Đổi 07/12:** feedback yêu cầu mã 6 số cho cả *gỡ* lẫn *tắt chặn*, nên extension có thêm "Tắt chặn tạm thời" (cùng luồng mã duyệt / chờ 24 giờ), **tự bật lại sau 24 giờ**. Chỉ khi được duyệt đúng việc *gỡ* thì báo gỡ mới ghi "đã được nhóm duyệt". Cấp mã lần hai trả lại mã còn hạn; tối đa 3 yêu cầu mỗi giờ. Bật lại chặn thì tự do, không cần mã; đăng nhập lại extension cũng bật lại chặn. |
 
 ## G. Nhóm & Buddy
 

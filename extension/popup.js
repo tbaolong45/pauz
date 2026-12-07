@@ -13,6 +13,7 @@ const ERR = {
   wait_24h: 'Chưa đủ 24 giờ kể từ lúc gửi yêu cầu.',
   already_unlocked: 'Chế độ chặn đang tắt rồi.',
   no_request: 'Không có yêu cầu nào đang mở.',
+  too_many_requests: 'Bạn đã gửi 3 yêu cầu trong 1 giờ qua. Thử lại sau nhé.',
   not_logged_in: 'Phiên đăng nhập đã hết. Đăng nhập lại nhé.',
 };
 const msg = (e) => ERR[e] || e;

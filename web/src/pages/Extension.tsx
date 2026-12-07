@@ -29,8 +29,9 @@ export default function Extension() {
   const [toast, showToast] = useToast();
 
   useEffect(() => {
-    supabase.from('protection').select('enabled').eq('user_id', session.user.id).maybeSingle()
-      .then(({ data }) => setProtection(data?.enabled ?? true));
+    // giống private.protection_on: "tắt chặn tạm thời" tự hết sau 24 giờ
+    supabase.from('protection').select('enabled, kind, changed_at').eq('user_id', session.user.id).maybeSingle()
+      .then(({ data }) => setProtection(!data || data.enabled || (data.kind === 'pause' && Date.now() - Date.parse(data.changed_at) > 86_400_000)));
   }, [session.user.id]);
 
   async function enable() {

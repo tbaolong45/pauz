@@ -78,7 +78,9 @@ function view(url) {
   if (!site || !s) return { mode: 'free' };
   if (!s.protection) return { mode: 'off' };
   const now = Date.now() + mem.offset;
-  if (s.open_session) return { mode: 'study', site, session: s.open_session.id };
+  // phiên đã đủ giờ (vd. đóng tab web nên chưa ai bấm kết thúc) thì không cảnh báo nữa
+  const os = s.open_session;
+  if (os && Date.parse(os.started_at) + os.planned_min * 60_000 > now) return { mode: 'study', site, session: os.id };
   const giveupLeft = s.giveup_until ? Math.floor((Date.parse(s.giveup_until) - now) / 1000) : 0;
   if (giveupLeft > 0) return { mode: 'giveup', site, left: giveupLeft };
   const tank = Math.max(0, s.tank_seconds - mem.pending - mem.inflight);

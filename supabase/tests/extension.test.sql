@@ -2,7 +2,7 @@
 -- Phần server của extension (feedback 07/12/2026): bình, bỏ cuộc, dừng phiên học khi mở trang blacklist, mã duyệt 6 số.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'a@ext.vn'),
@@ -68,7 +68,7 @@ create temp table t_s2 as select public.start_study(25) as id;
 reset role;
 update public.study_sessions set started_at = now() - interval '25 minutes' where id = (select id from t_s2);
 set local role authenticated;
-select is((public.stop_study_violation((select id from t_s2), 'tiktok.com')->>'total')::int, 125, 'vi phạm lúc sắp hết giờ vẫn mất thưởng');
+select is((public.stop_study_violation((select id from t_s2), 'tiktok.com')->>'total')::int, 150, 'đã học đủ giờ rồi mới vi phạm: vẫn tính hoàn thành (125 + 25)');
 select ok(public.ext_state()->'open_session' = 'null'::jsonb, 'không còn phiên mở');
 
 -- ===== Mã duyệt 6 số =====
@@ -84,12 +84,17 @@ select throws_ok($$ select public.issue_unlock_code((select (j->>'id')::uuid fro
 set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000002","role":"authenticated"}';
 create temp table t_code as select public.issue_unlock_code((select (j->>'id')::uuid from t_req)) as j;
 select ok((select j->>'code' ~ '^[0-9]{6}$' from t_code), 'bạn cùng nhóm nhận mã 6 số');
+select is(public.issue_unlock_code((select (j->>'id')::uuid from t_req))->>'code', (select j->>'code' from t_code), 'cấp lần hai: trả lại mã còn hạn');
 
 set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(public.redeem_unlock(case when (select j->>'code' from t_code) = '000000' then '111111' else '000000' end)->>'ok', 'false', 'sai mã: không mở');
 select is(public.redeem_unlock((select j->>'code' from t_code))->>'method', 'code', 'đúng mã: mở khóa');
 select is((public.ext_state()->>'protection')::boolean, false, 'chế độ chặn đã tắt');
-select is((public.report_uninstall()->>'approved')::boolean, true, 'gỡ sau khi được duyệt: báo nhóm là đã duyệt');
+select is((public.report_uninstall()->>'approved')::boolean, false, 'duyệt tắt chặn tạm thời không phải là duyệt gỡ');
+reset role;
+update public.protection set changed_at = now() - interval '25 hours' where user_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+set local role authenticated;
+select is((public.ext_state()->>'protection')::boolean, true, 'tắt chặn tạm thời tự hết sau 24 giờ');
 
 select public.enable_protection();
 select is((public.ext_state()->>'protection')::boolean, true, 'bật lại chặn không cần mã');
@@ -99,6 +104,11 @@ update public.unlock_requests set created_at = now() - interval '25 hours' where
 set local role authenticated;
 select is(public.redeem_unlock('')->>'method', 'wait24h', 'không ai cấp mã: tự mở sau 24 giờ');
 select is((select count(*)::int from public.messages where meta->>'type' = 'unlock_done'), 2, 'cả 2 lần mở khóa đều báo nhóm');
+select is((public.report_uninstall()->>'approved')::boolean, true, 'được duyệt gỡ: báo nhóm là đã duyệt');
+select public.enable_protection();
+select public.request_unlock('pause', null);
+select public.cancel_unlock();
+select throws_ok($$ select public.request_unlock('pause', null) $$, 'P0001', 'too_many_requests', 'tối đa 3 yêu cầu mỗi giờ');
 
 select * from finish();
 rollback;

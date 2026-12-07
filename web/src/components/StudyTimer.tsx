@@ -16,6 +16,9 @@ export default function StudyTimer({ session, onDone }: { session: StudySession;
   const end = new Date(session.started_at).getTime() + session.planned_min * 60_000;
   const left = (end - now) / 1000;
 
+  // onDone trong ref: trang Room truyền hàm inline, nếu để trong deps thì kênh realtime bị tạo lại mỗi lần render
+  const onDoneRef = useRef(onDone);
+  useEffect(() => { onDoneRef.current = onDone; });
   const finish = useCallback(async () => {
     if (fired.current) return;
     fired.current = true;
@@ -25,12 +28,12 @@ export default function StudyTimer({ session, onDone }: { session: StudySession;
       await refresh();
       if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted')
         new Notification('Pauz', { body: r.completed ? `Hoàn thành phiên học! +${r.total} điểm` : r.stop_reason ? `Phiên học bị dừng: ${r.stop_reason}` : 'Phiên học đã dừng.' });
-      onDone(r);
+      onDoneRef.current(r);
     } catch {
       fired.current = false;
       setBusy(false);
     }
-  }, [session.id, refresh, onDone]);
+  }, [session.id, refresh]);
 
   // Extension có thể dừng phiên (mở trang blacklist quá 5 giây): nghe realtime, kiểm tra khi quay lại tab và mỗi 15 giây.
   // finish_study với phiên đã chốt chỉ trả lại kết quả cũ (kèm stop_reason), không cộng thêm điểm.
