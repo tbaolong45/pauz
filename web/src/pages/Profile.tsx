@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, CircleHelp, Flame, LogOut, RotateCcw, Trophy } from 'lucide-react';
+import { Award, CircleHelp, ImageDown, Flame, LogOut, RotateCcw, Trophy } from 'lucide-react';
 import { useApp } from '../lib/app';
 import { errorText, supabase } from '../lib/supabase';
 import { STREAK_BADGES } from '../lib/rules';
 import { AVATAR_COLORS } from './Onboarding';
 import { Avatar, fmtPts, useToast } from '../components/ui';
 import WeekChart from '../components/WeekChart';
+import StreakShare from '../components/StreakShare';
 
 export default function Profile() {
   const { profile, summary, topics, saveProfile } = useApp();
@@ -16,6 +17,7 @@ export default function Profile() {
   const [interests, setInterests] = useState(profile.interests);
   const [goal, setGoal] = useState(profile.goal ?? '');
   const [toast, showToast] = useToast();
+  const [sharing, setSharing] = useState(false);
 
   async function save() {
     if (!interests.length) return showToast('Chọn ít nhất 1 chủ đề.');
@@ -51,7 +53,10 @@ export default function Profile() {
         <div className="stack" style={{ gap: 20 }}>
           {summary && <div className="card stack" style={{ flex: 1 }}><h2>Điểm 7 ngày qua</h2><WeekChart history={summary.history} /></div>}
           <div className="card stack">
-            <h2>Huy hiệu streak</h2>
+            <div className="row between">
+              <h2>Huy hiệu streak</h2>
+              <button className="btn sm" onClick={() => setSharing(true)} disabled={!summary}><ImageDown size={16} aria-hidden="true" /> Lưu ảnh thành tích</button>
+            </div>
             <div className="row wrap" style={{ justifyContent: 'space-between' }}>
               {STREAK_BADGES.map((d) => {
                 const on = (summary?.best_streak ?? 0) >= d;
@@ -101,6 +106,7 @@ export default function Profile() {
           <button className="btn primary" style={{ marginTop: 'auto' }} onClick={save}>Lưu thay đổi</button>
         </div>
       </div>
+      {sharing && summary && <StreakShare name={profile.display_name} streak={summary.streak} best={summary.best_streak} weekPoints={summary.week_points} onClose={() => setSharing(false)} />}
       {toast}
     </>
   );

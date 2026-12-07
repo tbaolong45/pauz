@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Award, BarChart3, BookOpen, Brain, CalendarDays, Coins, Flame, Hourglass, Plus, RotateCcw, Shuffle, Smartphone, Target, Timer, Trash2, TrendingUp, Trophy } from 'lucide-react';
+import { Award, BarChart3, ImageDown, BookOpen, Brain, CalendarDays, Coins, Flame, Hourglass, Plus, RotateCcw, Shuffle, Smartphone, Target, Timer, Trash2, TrendingUp, Trophy } from 'lucide-react';
 import { useApp } from '../lib/app';
 import { rpc, supabase } from '../lib/supabase';
 import { conversionCost, STREAK_BADGES, STREAK_GOAL, TANK_MAX_MIN } from '../lib/rules';
 import { Bar, CountUp, StatCard, fmtPts, useConfetti, useToast } from '../components/ui';
 import WeekChart from '../components/WeekChart';
+import StreakShare from '../components/StreakShare';
 import { topicKind, topicLook } from '../lib/topics';
 
 type Task = { id: number; body: string; done: boolean };
@@ -133,7 +134,8 @@ function Tank({ showToast }: { showToast: (m: string) => void }) {
 }
 
 function StreakCard({ showToast }: { showToast: (m: string) => void }) {
-  const { summary, refresh } = useApp();
+  const { profile, summary, refresh } = useApp();
+  const [sharing, setSharing] = useState(false);
   const s = summary!;
   const t = s.today;
   const next = STREAK_BADGES.find((d) => d > s.streak);
@@ -152,7 +154,10 @@ function StreakCard({ showToast }: { showToast: (m: string) => void }) {
     <section className="card tint-orange a-streak" style={{ gap: 14, justifyContent: 'space-between' }} aria-labelledby="streak-h">
       <div className="row between">
         <h2 id="streak-h" className="row"><Flame size={22} color="var(--orange)" aria-hidden="true" /> Streak</h2>
-        <span className="chip"><Trophy size={14} aria-hidden="true" /> Kỷ lục {s.best_streak} ngày</span>
+        <div className="row" style={{ gap: 8 }}>
+          <span className="chip"><Trophy size={14} aria-hidden="true" /> Kỷ lục {s.best_streak} ngày</span>
+          <button className="btn sm" onClick={() => setSharing(true)}><ImageDown size={16} aria-hidden="true" /> Lưu ảnh</button>
+        </div>
       </div>
       <div className="row" style={{ alignItems: 'baseline' }}>
         <span key={s.streak} className="num pulse" style={{ fontSize: '3.2rem', lineHeight: 1, display: 'inline-block' }}>{s.streak}</span>
@@ -176,6 +181,7 @@ function StreakCard({ showToast }: { showToast: (m: string) => void }) {
           <RotateCcw size={18} aria-hidden="true" /> Khôi phục hôm qua (còn {s.restores_left} lượt)
         </button>
       )}
+      {sharing && <StreakShare name={profile.display_name} streak={s.streak} best={s.best_streak} weekPoints={s.week_points} onClose={() => setSharing(false)} />}
     </section>
   );
 }
