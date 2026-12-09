@@ -4,6 +4,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(41);
 
+-- Các chủ đề AI phải rỗng như lúc mới dựng; supabase/seed_ai.sql (và dữ liệu sinh ở local) có sẵn câu AI.
+-- Xóa trong giao dịch này, rollback ở cuối trả lại.
+delete from public.round_items where question_id in (select id from public.questions where source = 'ai');
+delete from public.questions where source = 'ai';
+
 -- ===== Đọc số người chơi gõ =====
 select is(private.parse_num('12'), 12::numeric, 'số nguyên');
 select is(private.parse_num(' -3,5 '), -3.5::numeric, 'dấu phẩy thập phân và khoảng trắng');

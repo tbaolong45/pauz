@@ -63,6 +63,8 @@ cd web && npm run build && npm run lint
 
 Edge function `gen-questions` sinh thêm câu khi chạy tay workflow `gen-questions.yml` ở tab Actions (lịch chạy mỗi đêm đang tắt: kho câu giữ cố định). Secrets trên Supabase: `DEEPSEEK_API_KEY`, `GEN_SECRET` (GitHub cũng cần secret `GEN_SECRET` giống hệt). Câu AI có `source = 'ai'`, `explain`, `sources`; xóa câu sai thẳng trong bảng `questions`. Chi phí: `select date_trunc('month', at), sum(cost_usd) from ai_usage group by 1`.
 
+**Kho câu AI có sẵn khi dựng mới:** `supabase/seed_ai.sql` (nạp sau `seed.sql` khi `db reset` / `db push --include-seed`) chứa câu AI đã sinh và kiểm chứng, mỗi cặp (chủ đề, cấp) ít nhất 10 câu, nên các chủ đề Nhóm 3 và Toán lớp 5–12 hiện ngay. Sinh thêm ở local (`npx supabase functions serve --env-file <file có DEEPSEEK_API_KEY và GEN_SECRET>`, gọi `gen-questions`), rồi xuất lại: `docker exec -i supabase_db_Doom-Scroll-App psql -U postgres -Atq < scripts/export-ai-seed.sql > supabase/seed_ai.sql`.
+
 Chủ đề **Toán lớp 5–12** (quyết định 71) dùng prompt riêng (`MATH_GEN_SYSTEM` trong `lib.ts`): trắc nghiệm và câu tự gõ số (`kind = 'short'`, đáp án ở `answer_text`), công thức LaTeX trong `$...$` (web vẽ bằng KaTeX), thời gian nghĩ `think_s`. Giám khảo Toán tự giải lại ở chế độ suy nghĩ thay vì tìm web.
 
 ## Đưa lên cloud (bản dùng thử)

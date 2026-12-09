@@ -4,6 +4,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(32);
 
+-- Các chủ đề AI phải rỗng như lúc mới dựng; supabase/seed_ai.sql (và dữ liệu sinh ở local) có sẵn câu AI.
+-- Xóa trong giao dịch này, rollback ở cuối trả lại.
+delete from public.round_items where question_id in (select id from public.questions where source = 'ai');
+delete from public.questions where source = 'ai';
+
 -- ===== Thời gian theo câu =====
 select is(private.time_limit_s('Thủ đô của Việt Nam là thành phố nào?', '["Đà Nẵng","Hà Nội","Huế","Hải Phòng"]', 1), 15,
   'câu ngắn như bộ đề gốc: 15 giây');
