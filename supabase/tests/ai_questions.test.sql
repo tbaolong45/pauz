@@ -11,7 +11,7 @@ select is(private.time_limit_s(repeat('x', 400), '["a","b","c","d"]', 1), 31, 'c
 select is(private.time_limit_s(repeat('x', 300), '["a","b","c","d"]', 4) - private.time_limit_s(repeat('x', 300), '["a","b","c","d"]', 1), 6,
   'cùng nội dung, cấp 4 hơn cấp 1 đúng 6 giây');
 select is(private.time_limit_s(repeat('x', 5000), '["a","b","c","d"]', 2), 90, 'đoạn văn rất dài: tối đa 90 giây');
-select ok((select min(time_limit) >= 15 and max(time_limit) <= 90 from public.questions), 'mọi câu trong bộ đề nằm trong 15–90 giây');
+select ok((select bool_and(time_limit between 15 and case when think_s > 0 then 180 else 90 end) from public.questions), 'mọi câu trong bộ đề nằm trong 15–90 giây (câu Toán có thời gian nghĩ: tới 180)');
 
 -- ===== Điểm tốc độ giãn theo thời gian câu =====
 select is(private.quiz_points(2, 14000), 10, 'mặc định 15 giây: luật cũ giữ nguyên');

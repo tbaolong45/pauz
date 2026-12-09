@@ -75,6 +75,8 @@ Web được host trên GitHub Pages, backend là một project Supabase cloud.
 
 Nút "Tiếp tục với Google" chỉ hiện khi build với `VITE_ENABLE_GOOGLE=true` (bản Pages hiện tắt vì project cloud chưa bật provider Google).
 
+Chuyển giao app cho chủ sở hữu khác (chuyển tài khoản, đổi khóa): [docs/HANDOVER.md](docs/HANDOVER.md).
+
 Build tay cho host khác: `VITE_BASE=/ npm run build` trong `web/`, host `web/dist` và cấu hình SPA fallback về `index.html`.
 
 ## Chưa có trong v1

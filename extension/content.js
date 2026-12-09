@@ -19,8 +19,10 @@
   root.innerHTML = `<style>
     :host { --ink:#1E1B3A; --muted:#5B5876; --violet:#6C47FF; --sky:#38BDF8; --mint:#2DD4A0; --red:#E11D48; --yellow:#FFD23F; --cream:#FFF8EC; }
     * { box-sizing: border-box; font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
-    .chip { position: fixed; left: 16px; bottom: 16px; pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 8px 14px;
-      border: 2px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--ink); font-weight: 700; font-size: 14px; }
+    /* chip chỉ báo trạng thái: click xuyên qua xuống trang, rê chuột tới thì mờ đi để đọc được nội dung bên dưới */
+    .chip { position: fixed; left: 12px; bottom: 12px; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border: 2px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--ink); font-weight: 700; font-size: 13px; transition: opacity .15s; }
+    .chip.peek { opacity: .1; }
     .chip b { font-variant-numeric: tabular-nums; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sky); border: 2px solid var(--ink); }
     .banner { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); pointer-events: auto; padding: 12px 20px; border: 3px solid var(--ink);
@@ -54,6 +56,13 @@
     .err { color: var(--red); font-weight: 700; }
   </style><div id="ui"></div>`;
   const ui = root.getElementById('ui');
+
+  document.addEventListener('mousemove', (e) => {
+    const c = ui.querySelector('.chip');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.classList.toggle('peek', e.clientX > r.left - 24 && e.clientX < r.right + 24 && e.clientY > r.top - 24 && e.clientY < r.bottom + 24);
+  }, { passive: true });
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (sec) => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, '0')}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
@@ -263,7 +272,7 @@
         break;
       case 'loggedout':
         setLocked(false);
-        draw('loggedout', '<div class="chip" role="status"><span class="dot" style="background:#ccc"></span>Pauz: bấm biểu tượng Pauz trên thanh công cụ để đăng nhập</div>');
+        draw('loggedout', '<div class="chip" role="status"><span class="dot" style="background:#ccc"></span>Pauz chưa đăng nhập</div>');
         break;
       default:  // free, off
         setLocked(false); graceUntil = null;

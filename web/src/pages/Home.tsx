@@ -112,8 +112,8 @@ function Tank({ showToast }: { showToast: (m: string) => void }) {
         </div>
       </div>
 
-      <div className="grid grid-3 keep-cols" style={{ gap: 12 }}>
-        {[5, 10, 20].map((n) => {
+      <div className="grid grid-4" style={{ gap: 12 }}>
+        {[1, 5, 10, 20].map((n) => {
           const cost = conversionCost(t.minutes_converted, n);
           const ok = cost <= t.wallet && n <= tankLeftMin && n <= limitLeft;
           return (
