@@ -2,19 +2,36 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle2, Copy, Download, KeyRound, Puzzle, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useApp } from '../lib/app';
 import { rpc, supabase } from '../lib/supabase';
-import { EXT_ZIP, useExtension } from '../lib/extension';
+import { EXT_STORE, EXT_ZIP, useExtension } from '../lib/extension';
 import { useToast } from '../components/ui';
 
 const Code = ({ children }: { children: ReactNode }) => <code className="code">{children}</code>;
 
 // In đậm: nút/mục cần bấm. Code: địa chỉ, tên thư mục. Nghiêng: nhãn tiếng Anh, ghi chú.
-const STEPS: ReactNode[] = [
-  <>Bấm <b>Tải extension</b> rồi giải nén file zip. Bạn sẽ có thư mục <Code>pauz-extension</Code>.</>,
-  <>Mở <Code>chrome://extensions</Code> trên Chrome, Edge, Cốc Cốc hoặc Brave <i>(dán vào thanh địa chỉ)</i>.</>,
+const STORE_STEPS: ReactNode[] = [
+  <>Bấm <b>Cài từ Chrome Web Store</b>.</>,
+  <>Bấm <b>Thêm vào Chrome</b> <i>(Add to Chrome)</i> rồi <b>Thêm tiện ích</b> <i>(Add extension)</i>.</>,
+  <>Pauz tự mở lại trang web và <b>đăng nhập extension bằng tài khoản này</b>. <b>Ghim</b> biểu tượng Pauz lên thanh công cụ để xem nhanh bình thời gian.</>,
+];
+
+const MANUAL_STEPS: ReactNode[] = [
+  <>Bấm <b>Tải file zip</b> rồi giải nén. Bạn sẽ có thư mục <Code>pauz-extension</Code>.</>,
+  <>Mở <Code>chrome://extensions</Code> <i>(dán vào thanh địa chỉ)</i>.</>,
   <>Bật <b>Chế độ dành cho nhà phát triển</b> <i>(Developer mode)</i> ở góc trên bên phải.</>,
   <>Bấm <b>Tải tiện ích đã giải nén</b> <i>(Load unpacked)</i> và chọn thư mục <Code>pauz-extension</Code>.</>,
   <><b>Ghim</b> biểu tượng Pauz lên thanh công cụ, bấm vào và <b>đăng nhập bằng tài khoản Pauz này</b>.</>,
 ];
+
+const Steps = ({ items }: { items: ReactNode[] }) => (
+  <ol className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 12 }}>
+    {items.map((t, i) => (
+      <li key={i} className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+        <span className="icon-chip num" style={{ background: '#fff', width: 32, height: 32, flexShrink: 0 }}>{i + 1}</span>
+        <span style={{ paddingTop: 4 }}>{t}</span>
+      </li>
+    ))}
+  </ol>
+);
 
 const DOES: [string, ReactNode][] = [
   ['Tính giờ lướt', <>khi tab đang mở <i>và</i> cửa sổ đang được chọn, trừ dần vào bình thời gian.</>],
@@ -68,23 +85,24 @@ export default function Extension() {
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <section className="card tint-violet stack" aria-labelledby="install-h">
-          <div className="row between wrap">
-            <h2 id="install-h">Cài đặt (khoảng 2 phút)</h2>
-            <a className="btn primary" href={EXT_ZIP} download><Download size={18} aria-hidden="true" /> Tải extension</a>
-          </div>
-          <ol className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 12 }}>
-            {STEPS.map((t, i) => (
-              <li key={i} className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-                <span className="icon-chip num" style={{ background: '#fff', width: 32, height: 32, flexShrink: 0 }}>{i + 1}</span>
-                <span style={{ paddingTop: 4 }}>{t}</span>
-              </li>
-            ))}
-          </ol>
-          <button className="btn sm" style={{ alignSelf: 'flex-start', maxWidth: '100%', flexWrap: 'wrap', rowGap: 2, padding: '6px 16px' }}
-            onClick={() => { navigator.clipboard.writeText('chrome://extensions'); showToast('Đã chép chrome://extensions'); }}>
-            <Copy size={16} aria-hidden="true" /> Chép địa chỉ <Code>chrome://extensions</Code>
-          </button>
-          <p className="small muted"><i>Bản dùng thử nên cài thủ công, vì chưa lên Chrome Web Store. Chưa hỗ trợ Firefox và Safari.</i></p>
+          <h2 id="install-h">Cài đặt (chưa tới 1 phút)</h2>
+          <Steps items={STORE_STEPS} />
+          <a className="btn primary" style={{ alignSelf: 'flex-start' }} href={EXT_STORE}><Puzzle size={18} aria-hidden="true" /> Cài từ Chrome Web Store</a>
+          <p className="small muted">Dùng được trên Chrome, Cốc Cốc và Brave. <i>Edge: bật <b>Cho phép tiện ích từ cửa hàng khác</b> khi được hỏi.</i> Chưa hỗ trợ Firefox và Safari.</p>
+          <details>
+            <summary className="small" style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}>Không vào được Store? Cài thủ công bằng file zip</summary>
+            <div className="stack" style={{ marginTop: 12 }}>
+              <Steps items={MANUAL_STEPS} />
+              <div className="row wrap">
+                <a className="btn sm" href={EXT_ZIP} download><Download size={16} aria-hidden="true" /> Tải file zip</a>
+                <button className="btn sm" style={{ maxWidth: '100%', flexWrap: 'wrap', rowGap: 2, padding: '6px 16px' }}
+                  onClick={() => { navigator.clipboard.writeText('chrome://extensions'); showToast('Đã chép chrome://extensions'); }}>
+                  <Copy size={16} aria-hidden="true" /> Chép địa chỉ <Code>chrome://extensions</Code>
+                </button>
+              </div>
+              <p className="small muted"><i>Bản cài thủ công không tự cập nhật: khi có bản mới, tải zip lại và bấm nút tải lại trong <Code>chrome://extensions</Code>.</i></p>
+            </div>
+          </details>
         </section>
 
         <div className="stack" style={{ gap: 20 }}>

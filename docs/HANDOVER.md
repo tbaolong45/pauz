@@ -16,7 +16,7 @@ Tài liệu hướng dẫn chuyển toàn bộ Pauz (code, web, database, extens
 | Web app | GitHub Pages: `https://tbaolong45.github.io/pauz/` | Tự build và deploy mỗi lần có commit vào nhánh `main` |
 | Database, đăng nhập | Supabase, project `pauz` (ref `pfellgminyfbjpbtqxjn`) | Tài khoản người dùng, điểm, nhóm, tin nhắn, ảnh đại diện |
 | AI tạo câu hỏi | DeepSeek, khóa API cất trong Supabase | Chỉ chạy khi bấm tay (tab Actions trên GitHub). Tự dừng ở mức 5 USD/tháng |
-| Extension Chrome | File zip tải từ trang `/extension` của web | **Chưa đăng lên Chrome Web Store** |
+| Extension Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/cpbfpllfonbienlgnjbcmekbgclejhkm); file zip ở trang `/extension` để cài thủ công | Đã lên Store |
 | Tên miền riêng | Chưa có | — |
 
 **Các khóa bí mật cần đổi sau bàn giao:**
@@ -93,7 +93,7 @@ Tự đặt giá trị mới và **không gửi cho bên làm**.
 
 - [ ] **Tên miền:** làm theo *Phụ lục 1*.
 - [ ] **Chrome Web Store:** tải file zip mới ở trang `/extension` của web > Developer Dashboard > **New item** > tải zip lên > điền mô tả, ảnh chụp màn hình, link chính sách quyền riêng tư (`<địa chỉ web>/privacy`) và email liên hệ của bên nhận > gửi duyệt.
-- [ ] Sau khi được duyệt: báo bên làm (hoặc người kỹ thuật của bên nhận) sửa dòng "chưa lên Chrome Web Store" trong `web/src/pages/Extension.tsx` thành link Store.
+- [x] Sau khi được duyệt: link Store đã gắn vào web (`EXT_STORE` trong `web/src/lib/extension.ts`), dùng ở trang `/extension` và bước 3 của phần thiết lập tài khoản.
 
 ## E. Bên làm rút khỏi hệ thống và hai bên xác nhận
 

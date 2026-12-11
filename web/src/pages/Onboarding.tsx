@@ -3,7 +3,7 @@ import { Bell, Check, Handshake, Puzzle, ShieldCheck, Smartphone } from 'lucide-
 import { Link } from 'react-router-dom';
 import { useApp } from '../lib/app';
 import { errorText } from '../lib/supabase';
-import { useExtension } from '../lib/extension';
+import { EXT_STORE, useExtension } from '../lib/extension';
 import type { Profile } from '../lib/types';
 import AvatarPicker from '../components/AvatarPicker';
 
@@ -217,8 +217,13 @@ function PermsStep({ busy, onDone }: { busy: boolean; onDone: () => void }) {
         uses="Đọc địa chỉ trang khi bạn mở TikTok, Facebook, Instagram, YouTube để tính giờ lướt và hiện màn hình nhắc trên 4 trang đó."
         never="Đọc nội dung, tin nhắn, mật khẩu hay bất kỳ trang web nào khác.">
         {!ext && <>
-          <Link className="btn sm primary" to="/extension">Cài extension</Link>
-          <p className="small muted" style={{ marginTop: 10 }}>Hướng dẫn cài mở <b>ngay tại tab này</b>. Cài xong, extension <b>tự đưa bạn quay lại bước này</b>. <i>Bạn cũng có thể cài sau trong mục Extension.</i></p>
+          <ol className="stack small" style={{ margin: '4px 0 12px', paddingLeft: 20, gap: 4 }}>
+            <li>Bấm <b>Cài từ Chrome Web Store</b> bên dưới.</li>
+            <li>Trên trang Store, bấm <b>Thêm vào Chrome</b> rồi <b>Thêm tiện ích</b>.</li>
+            <li>Pauz <b>tự mở lại bước này</b> và đăng nhập extension bằng tài khoản của bạn.</li>
+          </ol>
+          <a className="btn sm primary" href={EXT_STORE}><Puzzle size={16} aria-hidden="true" /> Cài từ Chrome Web Store</a>
+          <p className="small muted" style={{ marginTop: 10 }}>Dùng được trên Chrome, Cốc Cốc, Brave và Edge. <Link to="/extension">Cài thủ công</Link> nếu không vào được Store. <i>Bạn cũng có thể cài sau trong mục Extension.</i></p>
         </>}
       </Perm>
 

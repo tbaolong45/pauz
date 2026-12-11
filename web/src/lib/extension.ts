@@ -4,6 +4,9 @@ import { supabase } from './supabase';
 /** File zip extension được workflow Pages build cùng web (scripts/build-extension.mjs). */
 export const EXT_ZIP = `${import.meta.env.BASE_URL}pauz-extension.zip`;
 
+/** Trang Pauz trên Chrome Web Store: cách cài chính. Zip ở trên chỉ còn là đường dự phòng (cài thủ công). */
+export const EXT_STORE = 'https://chromewebstore.google.com/detail/cpbfpllfonbienlgnjbcmekbgclejhkm';
+
 type Key = 'pauzExt' | 'pauzExtSync';
 const read = (k: Key) => document.documentElement.dataset[k] ?? null;
 
