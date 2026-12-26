@@ -5,7 +5,7 @@ import { rpc, supabase } from '../lib/supabase';
 import type { StudySession } from '../lib/types';
 import { CountUp, fmtClock, useConfetti, useNow } from './ui';
 
-export type StudyResult = { total: number; base: number; bonus: number; minutes: number; completed: boolean; group_bonus: boolean; cap_reached: boolean; stop_reason?: string | null };
+export type StudyResult = { total: number; base: number; bonus: number; minutes: number; completed: boolean; group_bonus: boolean; cap_reached: boolean; stop_reason?: string | null; day?: string };
 
 /** Đồng hồ Lock-in; hết giờ tự chốt phiên với server. */
 export default function StudyTimer({ session, onDone }: { session: StudySession; onDone: (r: StudyResult) => void }) {
@@ -83,6 +83,7 @@ export default function StudyTimer({ session, onDone }: { session: StudySession;
 }
 
 export function StudyResultCard({ r, onClose }: { r: StudyResult; onClose: () => void }) {
+  const today = useApp().summary?.today.day;
   const [confetti, fire] = useConfetti();
   useEffect(() => { if (r.completed) fire(); }, [r.completed, fire]);
   return (
@@ -99,7 +100,10 @@ export function StudyResultCard({ r, onClose }: { r: StudyResult; onClose: () =>
         {r.bonus > 0 && ` · thưởng hoàn thành +${r.bonus}đ`}
         {r.group_bonus && ' · học nhóm ×1.1'}
       </p>
-      {r.cap_reached && <p className="small">Hôm nay bạn đã học đủ 5 giờ được tính điểm. Nghỉ ngơi chút nhé!</p>}
+      {r.day && today && r.day < today && (
+        <p className="small">Phiên này kết thúc ngày {r.day.slice(8, 10)}/{r.day.slice(5, 7)} nên điểm và streak được tính cho ngày đó, không cộng vào ví hôm nay.</p>
+      )}
+      {r.cap_reached && <p className="small">{r.day && today && r.day < today ? 'Ngày đó' : 'Hôm nay'} bạn đã học đủ 5 giờ được tính điểm. Nghỉ ngơi chút nhé!</p>}
       <button className="btn primary" onClick={onClose}>Tiếp tục</button>
       {confetti}
     </div>

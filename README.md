@@ -47,7 +47,7 @@ Mở `chrome://extensions`, bật Developer mode, "Load unpacked" chọn thư m�
 ## Kiểm tra
 
 ```sh
-npx supabase test db          # 144 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt, quyền xem avatar, câu AI, câu Toán tự gõ
+npx supabase test db          # 174 test pgTAP: điểm, giá đổi, điểm học, RLS, bình/bỏ cuộc, dừng phiên, mã duyệt, quyền xem avatar, câu AI, câu Toán tự gõ
 node --test supabase/functions/gen-questions/lib.test.ts  # máy sinh đề: lọc câu, kiểm chứng, giá
 node extension/sites.test.js  # blacklist (vùng nào bị tính / tự do)
 cd web && npm run build && npm run lint

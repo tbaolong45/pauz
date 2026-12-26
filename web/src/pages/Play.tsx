@@ -22,8 +22,13 @@ const LEVEL = ['', 'Dễ', 'Trung bình', 'Khó', 'Rất khó'];
 const NUM = /^[+-]?\d+([.,]\d+)?$|^[+-]?\d+\/[+-]?\d+$/;
 const tidy = (s: string) => s.replace(/\s+/g, '').replace(/\u2212/g, '-');
 
+/** key theo roundId: "Chơi tiếp" chỉ đổi URL, không có key thì trạng thái lượt cũ còn nguyên và lượt mới chạy ngầm. */
 export default function Play() {
   const { roundId } = useParams();
+  return <PlayRound key={roundId} roundId={roundId!} />;
+}
+
+function PlayRound({ roundId }: { roundId: string }) {
   const { refresh } = useApp();
   const nav = useNavigate();
   const [item, setItem] = useState<Item | null>(null);
@@ -46,7 +51,7 @@ export default function Play() {
     try {
       const it = await rpc<Item | null>('next_item', { p_round: roundId });
       if (!it) {
-        const { data } = await supabase.from('quiz_rounds').select('correct, total_points, max_combo, topic').eq('id', roundId!).single();
+        const { data } = await supabase.from('quiz_rounds').select('correct, total_points, max_combo, topic').eq('id', roundId).single();
         setRound(data as Round);
         setItem(null);
         if ((data as Round).correct >= 7) fireConfetti();

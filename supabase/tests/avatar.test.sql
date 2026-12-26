@@ -47,7 +47,7 @@ reset role;
 set local request.jwt.claims = '{"sub":"bbbbbbbb-0000-0000-0000-000000000003","role":"authenticated"}';
 set local role authenticated;
 select is((select count(*)::int from storage.objects where bucket_id = 'avatars'), 0, 'người chỉ học chung phòng (C) không xem được ảnh');
-select is((select avatar_icon from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000001'), 'cat', 'C vẫn thấy hình có sẵn của A');
+select is((select p->>'avatar_icon' from public.room_people('bbbbbbbb-0000-0000-0000-0000000000aa') r(p) where p->>'user_id' = 'bbbbbbbb-0000-0000-0000-000000000001'), 'cat', 'C vẫn thấy hình có sẵn của A');
 
 reset role;
 select is((select name from storage.objects where bucket_id = 'avatars'), 'bbbbbbbb-0000-0000-0000-000000000001/avatar', 'B không sửa được ảnh của A');
