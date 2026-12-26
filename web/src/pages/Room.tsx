@@ -28,8 +28,8 @@ export default function Room() {
     const { data: r } = await supabase.from('study_rooms').select('id, name, code, session_start, session_minutes').eq('id', roomId!).maybeSingle();
     if (!r) return setMissing(true);
     setRoom(r as RoomRow);
-    const { data: mem } = await supabase.from('room_members').select('user_id, profiles(display_name, avatar_color, avatar_icon, avatar_photo_at)').eq('room_id', roomId!);
-    setPeople(Object.fromEntries((mem ?? []).map((m) => [m.user_id, (m as unknown as { profiles: People[string] }).profiles])));
+    const { data: mem } = await supabase.rpc('room_people', { p_room: roomId! });
+    setPeople(Object.fromEntries(((mem ?? []) as (People[string] & { user_id: string })[]).map((m) => [m.user_id, m])));
     const { data: ss } = await supabase.from('study_sessions').select('*').eq('room_id', roomId!).is('ended_at', null);
     setActive((ss ?? []) as StudySession[]);
   }, [roomId]);
@@ -60,9 +60,12 @@ export default function Room() {
     } catch (e) { showToast((e as Error).message); }
   }
   async function leave() {
-    if (!confirm('Rời phòng học này?')) return;
-    await rpc('leave_room', { p_room: room!.id });
-    nav('/study');
+    if (!confirm(mineHere ? 'Rời phòng sẽ dừng phiên học đang chạy. Dừng sớm vẫn được 5 điểm/phút, nhưng mất thưởng hoàn thành.' : 'Rời phòng học này?')) return;
+    try {
+      await rpc('leave_room', { p_room: room!.id });
+      await refresh();
+      nav('/study');
+    } catch (e) { showToast((e as Error).message); }
   }
 
   return (

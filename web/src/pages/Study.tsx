@@ -150,12 +150,13 @@ function RecentSessions() {
   const { session, summary } = useApp();
   const [rows, setRows] = useState<Past[]>([]);
   const studied = summary?.today.study_seconds;
+  const openId = summary?.open_session?.id; // phiên chốt muộn cộng vào ngày cũ, study_seconds hôm nay không đổi
 
   useEffect(() => {
     supabase.from('study_sessions').select('id, planned_min, started_at, ended_at, completed, points, group_bonus, room_id')
       .eq('user_id', session.user.id).not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(6)
       .then(({ data }) => setRows((data ?? []) as Past[]));
-  }, [session.user.id, studied]);
+  }, [session.user.id, studied, openId]);
 
   return (
     <div className="card stack" style={{ flex: 1 }}>
